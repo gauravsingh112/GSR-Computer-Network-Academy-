@@ -1,0 +1,185 @@
+================================================================================
+ANIMATION 1: DECIMAL TO BINARY CONVERSION (DIVIDE BY 2 METHOD)
+Target Value: 215
+================================================================================
+
+[Frame 1: Initial Setup]
+  We divide our decimal number by 2 repeatedly and record the remainders from right to left.
+  
+  Value to convert: 215
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ _ _ _ _ _ [ LSB ]
+
+
+[Frame 2: Step 1]
+  215 / 2 = 107 with remainder 1.
+  Record the remainder 1 as the LSB (rightmost bit).
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ _ _ _ _ 1 [ LSB ]
+                       ^
+
+
+[Frame 3: Step 2]
+  107 / 2 = 53 with remainder 1.
+  Record the remainder 1.
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ _ _ _ 1 1 [ LSB ]
+                     ^
+
+
+[Frame 4: Step 3]
+  53 / 2 = 26 with remainder 1.
+  Record the remainder 1.
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ _ _ 1 1 1 [ LSB ]
+                   ^
+
+
+[Frame 5: Step 4]
+  26 / 2 = 13 with remainder 0.
+  Record the remainder 0.
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ _ 0 1 1 1 [ LSB ]
+                 ^
+
+
+[Frame 6: Step 5]
+  13 / 2 = 6 with remainder 1.
+  Record the remainder 1.
+  
+  Binary representation construction:
+  [ MSB ] _ _ _ 1 0 1 1 1 [ LSB ]
+               ^
+
+
+[Frame 7: Step 6]
+  6 / 2 = 3 with remainder 0.
+  Record the remainder 0.
+  
+  Binary representation construction:
+  [ MSB ] _ _ 0 1 0 1 1 1 [ LSB ]
+             ^
+
+
+[Frame 8: Step 7]
+  3 / 2 = 1 with remainder 1.
+  Record the remainder 1.
+  
+  Binary representation construction:
+  [ MSB ] _ 1 0 1 0 1 1 1 [ LSB ]
+           ^
+
+
+[Frame 9: Step 8 (Final)]
+  1 / 2 = 0 with remainder 1.
+  Record the remainder 1. Conversion complete (quotient is 0).
+  
+  Binary representation construction:
+  [ MSB ] 1 1 0 1 0 1 1 1 [ LSB ]
+         ^
+  Result: 215 in Decimal = 11010111 in Binary!
+
+================================================================================
+ANIMATION 2: ENDIANNESS CONVERSION IN PACKET TRANSMISSION
+Variable: 32-bit Integer value 0x12345678 (Representing TCP Port 80 & flag offset)
+================================================================================
+
+[Frame 1: RAM Layout (Little-Endian Host System - e.g., Intel/AMD PC)]
+  The CPU stores the Least Significant Byte (LSB) first in RAM.
+  
+         RAM Address:   0x00    0x01    0x02    0x03
+         Bytes:        [ 78 ]  [ 56 ]  [ 34 ]  [ 12 ]
+                         LSB                     MSB
+  
+  CPU Registers contain: 0x12345678
+
+
+[Frame 2: Byte Swap Execution (htons/htonl equivalent CPU instruction)]
+  The CPU executes a byte swap (e.g. `BSWAP` instruction) to reorder bytes into 
+  Big-Endian before transmission.
+  
+       Original (Host): [ 78 ]  [ 56 ]  [ 34 ]  [ 12 ]
+                          \      /        \      /
+                           \    /          \    /
+                            \  /            \  /
+                             \/              \/
+                            /\              /\
+                           /  \            /  \
+                          /    \          /    \
+                         /      \        /      \
+       Swapped (Net):   [ 12 ]  [ 34 ]  [ 56 ]  [ 78 ]
+                         MSB                     LSB
+
+
+[Frame 3: NIC Ring Buffer Serialization]
+  The byte-swapped buffer is placed in the DMA Ring Buffer.
+  The Network Interface Card (NIC) serializes the bytes onto the physical line.
+  
+        RAM Memory -> NIC Buffer -> Physical Wire Transmission (Left to Right)
+        
+        [ 12 ] ─────────────────────────> [Wire]
+        Then [ 34 ] ────────────────────> [Wire]
+        Then [ 56 ] ────────────────────> [Wire]
+        Then [ 78 ] ────────────────────> [Wire]
+
+
+[Frame 4: Representation on Wire (Bit Level pulse sequence for first byte 0x12)]
+  Byte 0x12 = 00010010 binary. Transmitted onto the wire (using standard Ethernet LSB-first bit order).
+  
+  High Voltage (1)   __      __
+  Low Voltage  (0)  |  |____|  |__________
+  
+  Bit Timeline:     0  1  0  0  1  0  0  0  ==> 0x12 (Transmitted LSB bit first)
+
+
+[Frame 5: Arrival at Remote Router (Big-Endian Processing Device)]
+  The router receives the bytes and writes them to memory:
+  
+         Router RAM:    0x00    0x01    0x02    0x03
+         Bytes:        [ 12 ]  [ 34 ]  [ 56 ]  [ 78 ]
+  
+  Since the router's processor is natively Big-Endian, it reads this memory space 
+  directly as `0x12345678` without any CPU-level byte-swapping required.
+
+================================================================================
+ANIMATION 3: TWO'S COMPLEMENT MATH (REPRESENTING SIGNED NEGATIVE NUMBERS)
+Target Value: -5 (8-bit)
+================================================================================
+
+[Frame 1: Write positive value in binary]
+  We write out the binary representation of +5.
+  
+  +5  =  0  0  0  0  0  1  0  1
+
+
+[Frame 2: Invert all bits (One's Complement)]
+  We swap all 1s to 0s and all 0s to 1s.
+  
+  +5  =  0  0  0  0  0  1  0  1
+         ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓
+  Inv =  1  1  1  1  1  0  1  0   (0xFA in Hex)
+
+
+[Frame 3: Add 1 to the result (Two's Complement)]
+  We perform binary addition: add 1 to our inverted bits.
+  
+         1  1  1  1  1  0  1  0
+      +  0  0  0  0  0  0  0  1
+      ─────────────────────────
+  -5  =  1  1  1  1  1  0  1  1   (0xFB in Hex)
+
+
+[Frame 4: Verifying by Addition (+5 + (-5) = 0)]
+  Let's add +5 (00000101) and -5 (11111011):
+  
+         0 0 0 0 0 1 0 1   (+5)
+      +  1 1 1 1 1 0 1 1   (-5)
+      ───────────────────
+      (1)0 0 0 0 0 0 0 0   (The 9th bit overflows and is discarded!)
+      
+  Result is 0! The arithmetic works perfectly in hardware.

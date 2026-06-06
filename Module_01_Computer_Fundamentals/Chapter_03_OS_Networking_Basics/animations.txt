@@ -1,0 +1,178 @@
+Animation 1: TCP Socket State Machine
+------------------------------------
+Frame 1:
+TCP Socket State Machine
+─────────────────────
+Initial State: CLOSED
+
+Server calls socket() → bind() → listen()
+
+State: CLOSED → LISTEN
+---
+Frame 2:
+Client calls connect():
+  Client sends:  SYN →
+
+Client state: CLOSED → SYN_SENT
+Server state: LISTEN  (waiting...)
+---
+Frame 3:
+Server receives SYN:
+  Server sends: ← SYN-ACK
+  (Allocates SYN_RCVD entry in syn backlog)
+
+Client state: SYN_SENT
+Server state: SYN_RECEIVED
+---
+Frame 4:
+Client receives SYN-ACK:
+  Client sends: ACK →
+
+Client state: SYN_SENT → ESTABLISHED
+Server moves conn to accept queue.
+Server state: SYN_RECEIVED → ESTABLISHED
+
+✅ 3-Way Handshake Complete. Data can flow.
+---
+Frame 5:
+Active Close (Client calls close()):
+  Client sends:  FIN →
+
+Client state: ESTABLISHED → FIN_WAIT_1
+Server state: ESTABLISHED
+---
+Frame 6:
+Server receives FIN:
+  Server sends: ← ACK
+
+Client state: FIN_WAIT_1 → FIN_WAIT_2
+Server state: ESTABLISHED → CLOSE_WAIT
+(Server app must now close its side)
+---
+Frame 7:
+Server app calls close():
+  Server sends: ← FIN
+
+Client state: FIN_WAIT_2
+Server state: CLOSE_WAIT → LAST_ACK
+---
+Frame 8:
+Client receives FIN:
+  Client sends: ACK →
+
+Client state: FIN_WAIT_2 → TIME_WAIT
+Server state: LAST_ACK → CLOSED
+
+Client waits 2×MSL (60–240 sec) then: TIME_WAIT → CLOSED ✅
+
+
+Animation 2: Kernel RX Packet Path
+----------------------------------
+Frame 1:
+─── Step 1: Physical Arrival ───
+
+Electrical/optical signal arrives at NIC port.
+NIC PHY layer reconstructs the bit stream.
+NIC MAC: validates preamble, validates FCS (CRC-32).
+---
+Frame 2:
+─── Step 2: DMA → Ring Buffer ───
+
+NIC DMA engine copies frame to pre-allocated
+ring buffer descriptor in kernel RAM (sk_buff).
+CPU is NOT involved. Kernel RAM is updated directly.
+---
+Frame 3:
+─── Step 3: Hardware Interrupt ───
+
+NIC asserts MSI-X interrupt to CPU Core 3.
+CPU suspends current task.
+NIC ISR runs: acknowledges IRQ, disables further NIC IRQs.
+NAPI softIRQ scheduled for deferred processing.
+---
+Frame 4:
+─── Step 4: NAPI Polling ───
+
+SoftIRQ fires on CPU Core 3.
+Driver polls ring buffer, processes up to 300 packets.
+For each packet: __netif_receive_skb(skb) called.
+---
+Frame 5:
+─── Step 5: Netfilter PREROUTING ───
+
+Packet enters Netfilter hook NF_INET_PRE_ROUTING.
+iptables/nftables PREROUTING rules evaluated.
+(Connection tracking, DNAT, raw table decisions)
+---
+Frame 6:
+─── Step 6: IP Layer ───
+
+ip_rcv() → ip_rcv_finish()
+Routing lookup: is this packet for us or to be forwarded?
+If local delivery: NF_INET_LOCAL_IN hook → INPUT chain
+---
+Frame 7:
+─── Step 7: TCP Layer ───
+
+tcp_v4_rcv() called.
+TCP header validated (checksum, sequence numbers).
+Socket lookup: find matching sk by {src IP, dst IP, sport, dport}.
+tcp_data_queue(): append payload to socket's sk_receive_queue.
+---
+Frame 8:
+─── Step 8: Application wakeup ───
+
+Application sleeping in recv()/read() is woken up.
+Data copied from sk_receive_queue to user-space buffer.
+Application processes the data. ✅
+
+Total latency: ~5–50 microseconds (NIC → Application)
+
+
+Animation 3: SYN Flood vs SYN Cookie
+-----------------------------------
+Frame 1:
+─── Normal TCP Connection ───
+
+Client ──── SYN ────────────────────► Server
+             Server allocates SYN entry
+Client ◄─── SYN-ACK ──────────────── Server
+Client ──── ACK ────────────────────► Server
+             Server moves to ESTABLISHED ✅
+---
+Frame 2:
+─── SYN Flood Attack (No Defence) ───
+
+Attacker ─ SYN (spoofed 1.1.1.1) ──► Server
+Attacker ─ SYN (spoofed 2.2.2.2) ──► Server
+Attacker ─ SYN (spoofed 3.3.3.3) ──► Server
+... × 1,000,000 per second
+
+Server allocates memory for each SYN_RCVD entry.
+Backlog fills: [ ████████████ 128/128 ]
+
+Legitimate client: SYN ──────────────► Server
+                   Server: DROPPED ❌
+---
+Frame 3:
+─── SYN Cookie Defence ───
+
+Attacker ─ SYN (spoofed 1.1.1.1) ──► Server
+            Server computes:
+            ISN = hash(srcIP, dstIP, sport, dport,
+                       timestamp, SECRET_KEY)
+            NO MEMORY ALLOCATED.
+Attacker ◄─ SYN-ACK (ISN=0xA3F2C8D1) ─ Server
+---
+Frame 4:
+─── SYN Cookie: Real Client Path ───
+
+Real Client ─ SYN ───────────────────► Server
+Real Client ◄─ SYN-ACK (ISN=hash) ─── Server
+Real Client ─ ACK (ack=ISN+1) ────────► Server
+             Server validates:
+             ack-1 == hash(..., SECRET_KEY) ? ✅
+             YES → create ESTABLISHED connection
+             (Memory only allocated NOW, after validation)
+
+Spoofed SYNs never return valid ACK → zero memory wasted ✅

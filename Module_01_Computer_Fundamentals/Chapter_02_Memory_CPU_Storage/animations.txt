@@ -1,0 +1,125 @@
+================================================================================
+ANIMATION 1: CPU PIPELINE EXECUTION FLOW (5-STAGE SPECULATIVE PIPELINING)
+Instructions:
+  I1: Load Packet Header
+  I2: Compare Destination Port (Conditional Jump)
+  I3: Speculative Execution (Forward Packet)
+================================================================================
+
+[Clock Cycle 1]
+  I1 entering pipeline.
+  
+  Pipeline Stages:
+  [ Fetch: I1 ] -> [ Decode: -  ] -> [ Execute: -  ] -> [ Memory: -  ] -> [ WriteBack: -  ]
+
+
+[Clock Cycle 2]
+  I1 moves to Decode. I2 entering Fetch.
+  
+  Pipeline Stages:
+  [ Fetch: I2 ] -> [ Decode: I1 ] -> [ Execute: -  ] -> [ Memory: -  ] -> [ WriteBack: -  ]
+
+
+[Clock Cycle 3]
+  I1 in Execute. I2 in Decode. I3 entering Fetch (Speculative path).
+  
+  Pipeline Stages:
+  [ Fetch: I3 ] -> [ Decode: I2 ] -> [ Execute: I1 ] -> [ Memory: -  ] -> [ WriteBack: -  ]
+
+
+[Clock Cycle 4: Branch Misprediction Event!]
+  I1 is written back.
+  I2 (the condition check) completes execution. The CPU determines that the branch 
+  taken was NOT I3. The CPU guessed WRONG.
+  
+  Action: FLUSH PIPELINE (discard I3).
+  
+  Pipeline Stages:
+  [ Fetch: -  ] -> [ Decode: -  ] -> [ Execute: -  ] -> [ Memory: I1 ] -> [ WriteBack: I2 ]
+                                                             |
+                                                             V
+                                                     [ Pipeline Flush ]
+                                                     All speculative calculations cleared.
+
+
+[Clock Cycle 5: Restart Pipeline]
+  The CPU starts fetching the CORRECT branch instruction (I4: Log Error Packet).
+  
+  Pipeline Stages:
+  [ Fetch: I4 ] -> [ Decode: -  ] -> [ Execute: -  ] -> [ Memory: -  ] -> [ WriteBack: I1 (Done) ]
+
+
+================================================================================
+ANIMATION 2: DMA PACKET TRANSFER (NIC TO RAM TO CPU CACHE)
+================================================================================
+
+[Frame 1: Packet Arrival at physical interface]
+  A network packet arrives at the NIC.
+  
+  [ NIC Port ] ──> [ NIC Onboard FIFO Buffer (Bytes) ]
+  
+  RAM Memory:
+  [ RAM Address 0x5000 ] : [ Empty Buffer ]
+
+
+[Frame 2: Direct Memory Access (DMA) Transfer]
+  The NIC controller writes the packet bytes directly into system RAM, bypassing the CPU.
+  
+                 DMA Controller Channel
+     [ NIC Buffer ] ──────────────────────> [ RAM Address 0x5000 ]
+     
+  CPU Registers:
+  [ EIP ] : Running other application thread instructions (Interrupts not fired yet)
+
+
+[Frame 3: CPU Interrupt & Cache Fetch]
+  The NIC triggers a hardware interrupt. The CPU halts its current task and jumps to the 
+  NIC driver interrupt handler. The CPU reads RAM address 0x5000.
+  
+  Data travels from RAM to Cache in a 64-byte Cache Line:
+  
+  Step 1: Cache Miss.
+  CPU <── L1 Cache <── L2 Cache <── L3 Cache <── [RAM Address 0x5000] (Slow Fetch)
+  
+  Step 2: Cache Filled.
+  CPU <── [L1 Cache (contains 64-byte line starting at 0x5000)] (Instant Fetch)
+
+================================================================================
+ANIMATION 3: CONTEXT SWITCHING STATE SAVE & RESTORE
+Switching from Web Server (Process A) to Firewall Packet Filter (Process B)
+================================================================================
+
+[Frame 1: Process A is Executing]
+  CPU core is running Process A.
+  
+  CPU Registers contain:
+  [ RAX: 0x0000A102 ]  [ RSP: 0x007FFF00 ]  [ RIP: 0x00401050 ] (Next instruction for A)
+
+
+[Frame 2: Timer Interrupt & State Saving]
+  OS Scheduler interrupt fires. CPU stops Process A.
+  OS copies CPU registers into Process A's Task Control Block (TCB A) in Kernel RAM.
+  
+  TCB A Memory Space:
+  ┌──────────────────────────────────────────────┐
+  │ RAX: 0x0000A102 | RSP: 0x007FFF00 | RIP: ... │
+  └──────────────────────────────────────────────┘
+  
+  CPU registers are cleared for scheduling.
+
+
+[Frame 3: State Restoring & Process B Execution]
+  OS scheduler decides to execute Process B next.
+  OS loads Process B's saved registers from TCB B into the CPU.
+  
+  TCB B Memory Space (Read by Scheduler):
+  ┌──────────────────────────────────────────────┐
+  │ RAX: 0x000000FF | RSP: 0x008FFF50 | RIP: ... │
+  └──────────────────────────────────────────────┘
+                    │
+                    V  (Loaded into Core registers)
+                    
+  CPU Registers now contain:
+  [ RAX: 0x000000FF ]  [ RSP: 0x008FFF50 ]  [ RIP: 0x00502010 ] (Next instruction for B)
+  
+  CPU resumes execution of Process B. Context switch complete.

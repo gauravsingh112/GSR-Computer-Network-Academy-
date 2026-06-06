@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSR Academy</title>
+    <meta name="description" content="Elite computer networking training from fundamentals to expert. Binary, CPU architecture, OS networking, and beyond.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================
+           DESIGN TOKENS
+        =========================== */
+        :root {
+            --bg: #070b16;
+            --bg-panel: rgba(11,16,30,0.92);
+            --bg-card: rgba(20,27,50,0.6);
+            --bg-hover: rgba(255,255,255,0.03);
+            --border: rgba(255,255,255,0.07);
+            --border-active: rgba(6,182,212,0.3);
+            --text-1: #f1f5f9;
+            --text-2: #94a3b8;
+            --text-3: #475569;
+            --cyan: #06b6d4;
+            --cyan-dim: rgba(6,182,212,0.12);
+            --violet: #8b5cf6;
+            --violet-dim: rgba(139,92,246,0.12);
+            --green: #10b981;
+            --green-dim: rgba(16,185,129,0.12);
+            --amber: #f59e0b;
+            --amber-dim: rgba(245,158,11,0.1);
+            --red: #ef4444;
+            --red-dim: rgba(239,68,68,0.08);
+            --font: 'Inter', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+            --ease: all 0.28s cubic-bezier(0.4,0,0.2,1);
+            --radius: 10px;
+            --shadow: 0 8px 32px rgba(0,0,0,0.35);
+        }
+
+        /* Day mode overrides */
+        .light {
+            --bg: #f0f4f8;
+            --bg-panel: rgba(255,255,255,0.97);
+            --bg-card: rgba(245,248,252,0.9);
+            --bg-hover: rgba(0,0,0,0.025);
+            --border: rgba(15,23,42,0.08);
+            --border-active: rgba(8,145,178,0.35);
+            --text-1: #0f172a;
+            --text-2: #334155;
+            --text-3: #64748b;
+            --cyan: #0891b2;
+            --cyan-dim: rgba(8,145,178,0.09);
+            --violet: #7c3aed;
+            --violet-dim: rgba(124,58,237,0.09);
+            --green: #059669;
+            --green-dim: rgba(5,150,105,0.09);
+            --amber: #b45309;
+            --amber-dim: rgba(180,83,9,0.08);
+            --red: #dc2626;
+            --red-dim: rgba(220,38,38,0.06);
+        }
+
+        /* ===========================
+           GLOBAL
+        =========================== */
+        *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+        html { height:100%; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 0% 0%, rgba(6,182,212,0.06) 0, transparent 55%),
+                radial-gradient(ellipse at 100% 100%, rgba(139,92,246,0.06) 0, transparent 55%);
+            background-attachment: fixed;
+            color: var(--text-1);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        ::-webkit-scrollbar { width:7px; height:7px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.09); border-radius:6px; }
+        .light ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.18); }
+
+        /* ===========================
+           LAYOUT
+        =========================== */
+        #sidebar {
+            width:300px;
+            flex-shrink:0;
+            height:100vh;
+            background:var(--bg-panel);
+            border-right:1px solid var(--border);
+            backdrop-filter:blur(24px);
+            display:flex;
+            flex-direction:column;
+            transition:var(--ease);
+            z-index:20;
+        }
+
+        #app {
+            flex:1;
+            display:flex;
+            flex-direction:column;
+            min-width:0;
+            height:100vh;
+            position:relative;
+        }
+
+        /* Sidebar Overlay for Mobile */
+        #sidebar-overlay {
+            display:none;
+            position:fixed;
+            top:0; left:0; right:0; bottom:0;
+            background:rgba(0,0,0,0.4);
+            backdrop-filter:blur(3px);
+            z-index:15;
+            opacity:0;
+            transition:opacity 0.28s ease;
+        }
+
+        /* ===========================
+           SIDEBAR: LOGO
+        =========================== */
+        .brand {
+            display:flex;
+            align-items:center;
+            gap:11px;
+            padding:22px 20px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .brand-icon {
+            width:34px; height:34px;
+            background:linear-gradient(135deg,var(--cyan),var(--violet));
+            border-radius:8px;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:800; font-size:15px; color:#fff;
+            box-shadow:0 0 18px var(--cyan-dim);
+            flex-shrink:0;
+        }
+
+        .brand-name {
+            font-weight:800; font-size:1.15rem; letter-spacing:-0.4px;
+            background:linear-gradient(to right, var(--text-1), var(--text-2));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+        }
+
+        /* ===========================
+           SIDEBAR: PROGRESS CARD
+        =========================== */
+        .prog-card {
+            margin:16px;
+            background:var(--bg-card);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            padding:14px 16px;
+            transition:var(--ease);
+        }
+
+        .prog-row {
+            display:flex; justify-content:space-between; align-items:center;
+            font-size:0.72rem; font-weight:700; text-transform:uppercase;
+            letter-spacing:1.1px; color:var(--text-3); margin-bottom:8px;
+        }
+
+        .prog-row span:last-child { color:var(--cyan); font-size:0.78rem; }
+
+        .prog-track {
+            height:5px; background:rgba(255,255,255,0.06);
+            border-radius:3px; overflow:hidden; margin-bottom:7px;
+        }
+        .light .prog-track { background:rgba(0,0,0,0.06); }
+
+        .prog-fill {
+            height:100%;
+            background:linear-gradient(to right, var(--cyan), var(--violet));
+            border-radius:3px;
+            transition:width 0.6s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        .prog-label {
+            text-align:center; font-size:0.72rem; color:var(--text-3);
+        }
+
+        /* ===========================
+           SIDEBAR: NAV
+        =========================== */
+        .nav {
+            flex:1; overflow-y:auto;
+            padding:8px 14px 20px;
+        }
+
+        .nav-section {
+            font-size:0.65rem; font-weight:700;
+            text-transform:uppercase; letter-spacing:1.8px;
+            color:var(--text-3); margin:18px 0 6px 6px;
+        }
+
+        .nav-item {
+            display:flex; align-items:center; gap:10px;
+            padding:11px 13px; border-radius:8px;
+            color:var(--text-2); font-size:0.875rem;
+            cursor:pointer; transition:var(--ease);
+            margin-bottom:3px; border:1px solid transparent;
+            line-height:1.35;
+        }
+
+        .nav-item:hover { background:var(--bg-hover); color:var(--text-1); }
+
+        .nav-item.active {
+            background:var(--cyan-dim);
+            color:var(--cyan);
+            border-color:var(--border-active);
+            font-weight:600;
+        }
+
+        .nav-item.done::after {
+            content:'✓'; margin-left:auto; font-size:0.75rem;
+            color:var(--green); font-weight:700;
+        }
+
+        .nav-item.locked { opacity:0.38; cursor:not-allowed; pointer-events:none; }
+
+        .nav-badge {
+            font-size:0.6rem; font-weight:700; padding:2px 6px;
+            border-radius:20px; background:var(--cyan-dim);
+            color:var(--cyan); text-transform:uppercase; letter-spacing:0.5px;
+            flex-shrink:0;
+        }
+
+        /* ===========================
+           HEADER BAR
+        =========================== */
+        #header {
+            height:68px; flex-shrink:0;
+            background:rgba(7,11,22,0.5);
+            backdrop-filter:blur(16px);
+            border-bottom:1px solid var(--border);
+            display:flex; align-items:center;
+            justify-content:space-between;
+            padding:0 36px;
+            transition:var(--ease);
+            z-index:10;
+        }
+
+        .light #header { background:rgba(255,255,255,0.7); }
+
+        .hdr-title h1 {
+            font-size:1.15rem; font-weight:800; letter-spacing:-0.4px;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+
+        .hdr-title p { font-size:0.78rem; color:var(--text-2); margin-top:1px; }
+
+        .hdr-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+
+        /* Menu Toggle Button (hidden on desktop) */
+        .menu-toggle {
+            display:none;
+            width:38px; height:38px; border-radius:50%;
+            background:var(--bg-card); border:1px solid var(--border);
+            align-items:center; justify-content:center;
+            font-size:1.1rem; cursor:pointer; color:var(--text-1);
+            transition:var(--ease);
+            flex-shrink:0;
+        }
+        .menu-toggle:hover { border-color:var(--cyan); }
+
+        /* Tab Bar */
+        .tabs {
+            display:flex; background:var(--bg-card);
+            border:1px solid var(--border); border-radius:var(--radius);
+            padding:4px; gap:4px;
+        }
+
+        .tab-btn {
+            background:transparent; border:none;
+            padding:7px 16px; border-radius:7px;
+            font-family:var(--font); font-size:0.84rem; font-weight:600;
+            color:var(--text-2); cursor:pointer; transition:var(--ease);
+        }
+
+        .tab-btn:hover { color:var(--text-1); }
+
+        .tab-btn.active {
+            background:var(--cyan-dim);
+            color:var(--cyan);
+        }
+
+        /* Theme Toggle */
+        .theme-btn {
+            width:38px; height:38px; border-radius:50%;
+            background:var(--bg-card); border:1px solid var(--border);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1rem; cursor:pointer; transition:var(--ease);
+            flex-shrink:0;
+            color:var(--text-1);
+        }
+
+        .theme-btn:hover { border-color:var(--cyan); transform:rotate(15deg) scale(1.08); }
+
+        /* ===========================
+           CONTENT PANES
+        =========================== */
+        .pane {
+            display:none; flex:1; overflow-y:auto; padding:40px 44px;
+        }
+
+        .pane.active { display:block; }
+
+        /* ===========================
+           THEORY DOCUMENT STYLES
+        =========================== */
+        .doc { max-width:880px; margin:0 auto; line-height:1.85; }
+
+        .doc h1 {
+            font-size:2.1rem; font-weight:900; letter-spacing:-1px;
+            border-bottom:1px solid var(--border); padding-bottom:14px;
+            margin-bottom:28px;
+        }
+
+        .doc h2 {
+            font-size:1.45rem; font-weight:800; letter-spacing:-0.5px;
+            margin-top:44px; margin-bottom:14px;
+            border-bottom:1px solid rgba(255,255,255,0.04);
+            padding-bottom:7px;
+        }
+        .light .doc h2 { border-bottom-color:rgba(0,0,0,0.05); }
+
+        .doc h3 {
+            font-size:1.1rem; font-weight:700; margin-top:30px; margin-bottom:10px;
+        }
+
+        .doc p { margin-bottom:20px; color:var(--text-2); }
+
+        .doc ul, .doc ol {
+            padding-left:24px; margin-bottom:24px; color:var(--text-2);
+        }
+
+        .doc li { margin-bottom:9px; line-height:1.7; }
+
+        .doc strong { color:var(--text-1); font-weight:700; }
+
+        .doc code {
+            font-family:var(--mono); font-size:0.87em;
+            background:rgba(255,255,255,0.06); color:#7dd3fc;
+            padding:2px 6px; border-radius:4px;
+        }
+        .light .doc code {
+            background:rgba(0,0,0,0.05); color:var(--violet);
+        }
+
+        /* Callout boxes */
+        .callout {
+            border-left:4px solid var(--cyan);
+            background:var(--cyan-dim);
+            border-radius:0 var(--radius) var(--radius) 0;
+            padding:18px 22px; margin:28px 0;
+        }
+        .callout.warn { border-left-color:var(--amber); background:var(--amber-dim); }
+        .callout.danger { border-left-color:var(--red); background:var(--red-dim); }
+        .callout.success { border-left-color:var(--green); background:var(--green-dim); }
+        .callout.violet { border-left-color:var(--violet); background:var(--violet-dim); }
+
+        .callout-title {
+            font-size:0.72rem; font-weight:800; text-transform:uppercase;
+            letter-spacing:1.2px; color:var(--text-1); margin-bottom:8px;
+            display:flex; align-items:center; gap:7px;
+        }
+
+        .callout p { margin-bottom:10px; }
+        .callout p:last-child { margin-bottom:0; }
+
+        /* Tables */
+        table { width:100%; border-collapse:collapse; margin:26px 0; font-size:0.93rem; }
+        th, td { padding:13px 16px; text-align:left; border-bottom:1px solid var(--border); }
+        th { background:rgba(255,255,255,0.025); font-weight:700; color:var(--text-1); }
+        .light th { background:rgba(0,0,0,0.025); }
+        tr:hover td { background:rgba(255,255,255,0.012); }
+        .light tr:hover td { background:rgba(0,0,0,0.012); }
+        td { color:var(--text-2); }
+
+        /* Code blocks */
+        pre {
+            background:#060912 !important;
+            border:1px solid var(--border); border-radius:var(--radius);
+            padding:20px 22px; overflow-x:auto; margin:24px 0;
+            position:relative; font-size:0.88rem;
+        }
+        .light pre { background:#1e293b !important; }
+
+        pre code { background:transparent !important; color:#e2e8f0; padding:0; border-radius:0; }
+
+        .cpbtn {
+            position:absolute; top:11px; right:11px;
+            background:rgba(255,255,255,0.06); border:1px solid var(--border);
+            color:var(--text-2); padding:4px 10px; font-size:0.72rem;
+            border-radius:5px; cursor:pointer; font-family:var(--font);
+            transition:var(--ease);
+        }
+        .cpbtn:hover { background:rgba(255,255,255,0.14); color:#fff; }
+
+        /* ===========================
+           ANIMATION PANE
+        =========================== */
+        .anim-wrap { max-width:900px; margin:0 auto; }
+
+        .anim-tabs {
+            display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;
+        }
+
+        .anim-tab {
+            background:var(--bg-card); border:1px solid var(--border);
+            color:var(--text-2); padding:10px 18px; border-radius:var(--radius);
+            cursor:pointer; font-family:var(--font); font-weight:600;
+            font-size:0.85rem; transition:var(--ease); flex:1; text-align:center;
+        }
+
+        .anim-tab.active {
+            border-color:var(--border-active);
+            background:var(--cyan-dim); color:var(--cyan);
+        }
+
+        .terminal {
+            background:#030609;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            overflow:hidden;
+            box-shadow:0 0 40px rgba(0,0,0,0.7);
+        }
+
+        .terminal-bar {
+            background:#0d1117; padding:10px 16px;
+            display:flex; align-items:center; gap:8px;
+            border-bottom:1px solid rgba(255,255,255,0.05);
+        }
+
+        .terminal-dot {
+            width:11px; height:11px; border-radius:50%;
+        }
+        .dot-red { background:#ff5f57; }
+        .dot-yellow { background:#febc2e; }
+        .dot-green { background:#28c840; }
+
+        .terminal-title {
+            margin-left:8px; font-size:0.8rem; color:var(--text-3);
+            font-family:var(--mono);
+        }
+
+        .terminal-body {
+            padding:24px; font-family:var(--mono); font-size:0.86rem;
+            line-height:1.55; white-space:pre-wrap; color:#38bdf8;
+            height:440px; overflow-y:auto;
+            text-shadow: 0 0 8px rgba(56,189,248,0.25);
+        }
+
+        .anim-controls {
+            background:var(--bg-card); border:1px solid var(--border);
+            border-radius:var(--radius); padding:16px 22px;
+            display:flex; justify-content:space-between; align-items:center;
+            margin-top:14px;
+        }
+
+        .ctrl-btns { display:flex; gap:10px; align-items:center; }
+
+        .ctrl-btn {
+            width:42px; height:42px; border-radius:50%;
+            background:var(--bg-hover); border:1px solid var(--border);
+            color:var(--text-1); cursor:pointer; display:flex;
+            align-items:center; justify-content:center;
+            font-size:1rem; transition:var(--ease);
+        }
+
+        .ctrl-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+
+        .ctrl-play {
+            background:var(--cyan); color:#000; border:none;
+            box-shadow:0 0 16px var(--cyan-dim);
+        }
+
+        .ctrl-play:hover { background:#22d3ee; transform:scale(1.06); }
+
+        .frame-info { font-size:0.82rem; font-weight:600; color:var(--text-2); }
+
+        .speed-row { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-2); }
+        .speed-sel {
+            background:var(--bg-card); border:1px solid var(--border);
+            color:var(--text-1); padding:5px 9px; border-radius:6px;
+            font-family:var(--font); font-size:0.8rem; cursor:pointer;
+        }
+
+        /* ===========================
+           QUIZ PANE
+        =========================== */
+        .quiz-wrap { max-width:740px; margin:0 auto; }
+
+        .quiz-card {
+            background:var(--bg-panel); border:1px solid var(--border);
+            border-radius:14px; padding:38px;
+            box-shadow:var(--shadow); transition:var(--ease);
+        }
+
+        .quiz-hdr {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:28px; padding-bottom:18px; border-bottom:1px solid var(--border);
+        }
+
+        .quiz-hdr h2 { font-size:1.2rem; font-weight:800; }
+
+        .quiz-badge {
+            background:var(--cyan-dim); color:var(--cyan);
+            padding:4px 12px; border-radius:20px;
+            font-size:0.8rem; font-weight:700;
+        }
+
+        .q-progress {
+            height:4px; background:rgba(255,255,255,0.05);
+            border-radius:2px; margin-bottom:28px; overflow:hidden;
+        }
+        .light .q-progress { background:rgba(0,0,0,0.05); }
+
+        .q-progress-fill {
+            height:100%;
+            background:linear-gradient(to right, var(--cyan), var(--violet));
+            border-radius:2px; transition:width 0.5s ease;
+        }
+
+        .q-text {
+            font-size:1.1rem; font-weight:700; margin-bottom:24px; line-height:1.6;
+        }
+
+        .options { display:flex; flex-direction:column; gap:11px; margin-bottom:26px; }
+
+        .opt {
+            display:flex; align-items:center; gap:14px;
+            background:rgba(255,255,255,0.015); border:1px solid var(--border);
+            border-radius:var(--radius); padding:15px 18px;
+            cursor:pointer; transition:var(--ease); color:var(--text-2);
+            font-size:0.95rem;
+        }
+        .light .opt { background:rgba(0,0,0,0.012); }
+
+        .opt:hover { background:var(--bg-hover); border-color:rgba(255,255,255,0.15); color:var(--text-1); }
+        .light .opt:hover { border-color:rgba(0,0,0,0.15); }
+
+        .opt.sel { border-color:var(--border-active); background:var(--cyan-dim); color:var(--cyan); font-weight:600; }
+        .opt.correct { border-color:var(--green) !important; background:var(--green-dim) !important; color:var(--green) !important; font-weight:600; }
+        .opt.wrong { border-color:var(--red) !important; background:var(--red-dim) !important; color:var(--red) !important; }
+
+        .opt-radio {
+            width:20px; height:20px; border-radius:50%;
+            border:2px solid var(--text-3); flex-shrink:0; position:relative;
+            transition:var(--ease);
+        }
+
+        .opt.sel .opt-radio { border-color:var(--cyan); }
+        .opt.sel .opt-radio::after {
+            content:''; position:absolute; top:50%; left:50%;
+            transform:translate(-50%,-50%); width:10px; height:10px;
+            background:var(--cyan); border-radius:50%;
+        }
+        .opt.correct .opt-radio { border-color:var(--green) !important; }
+        .opt.correct .opt-radio::after {
+            content:''; position:absolute; top:50%; left:50%;
+            transform:translate(-50%,-50%); width:10px; height:10px;
+            background:var(--green) !important; border-radius:50%;
+        }
+        .opt.wrong .opt-radio { border-color:var(--red) !important; }
+
+        .explanation {
+            border-left:4px solid var(--violet);
+            background:var(--violet-dim);
+            border-radius:0 var(--radius) var(--radius) 0;
+            padding:14px 18px; margin-bottom:22px;
+            font-size:0.9rem; color:var(--text-2);
+            display:none;
+        }
+
+        .quiz-actions { display:flex; justify-content:flex-end; }
+
+        .btn {
+            padding:12px 26px; border-radius:8px;
+            font-family:var(--font); font-weight:700; font-size:0.9rem;
+            cursor:pointer; border:none; transition:var(--ease);
+        }
+
+        .btn-cyan {
+            background:var(--cyan); color:#fff;
+            box-shadow:0 4px 16px var(--cyan-dim);
+        }
+
+        .btn-cyan:hover { background:#22d3ee; transform:translateY(-1px); }
+        .btn-cyan:disabled { background:var(--text-3); color:var(--bg); cursor:not-allowed; transform:none; box-shadow:none; }
+
+        /* Result Screen */
+        .result-wrap {
+            text-align:center; display:flex; flex-direction:column;
+            align-items:center; gap:18px;
+        }
+
+        .score-ring {
+            width:140px; height:140px; border-radius:50%;
+            border:8px solid var(--border); display:flex;
+            align-items:center; justify-content:center;
+            font-size:2.2rem; font-weight:900; color:var(--cyan);
+            margin:16px 0;
+        }
+
+        .cert-box {
+            border:2px dashed rgba(16,185,129,0.3);
+            background:var(--green-dim); border-radius:var(--radius);
+            padding:22px 28px; max-width:480px; margin:12px 0;
+        }
+
+        .cert-box h4 { color:var(--green); font-size:1.05rem; margin-bottom:6px; }
+
+        /* ===========================
+           LABS PANE
+        =========================== */
+        .labs-doc { max-width:880px; margin:0 auto; }
+
+        /* ===========================
+           RESPONSIVE MEDIA QUERIES
+        =========================== */
+        @media (max-width: 991px) {
+            body.sidebar-open #sidebar {
+                transform: translateX(0);
+            }
+            body.sidebar-open #sidebar-overlay {
+                display: block;
+                opacity: 1;
+            }
+            #sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                z-index: 100;
+                width: 280px;
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            }
+            #header {
+                padding: 0 20px;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 767px) {
+            #header {
+                height: auto;
+                min-height: 72px;
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 16px;
+                gap: 12px;
+            }
+            .hdr-title {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .hdr-title h1 {
+                font-size: 1.05rem;
+            }
+            .hdr-title p {
+                display: none;
+            }
+            .hdr-right {
+                justify-content: space-between;
+                width: 100%;
+                gap: 8px;
+            }
+            .tabs {
+                flex: 1;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                padding: 2px;
+            }
+            .tab-btn {
+                padding: 6px 12px;
+                font-size: 0.78rem;
+                flex: 1 0 auto;
+                text-align: center;
+            }
+            .pane {
+                padding: 24px 16px;
+            }
+            .doc h1 {
+                font-size: 1.6rem;
+                margin-bottom: 18px;
+            }
+            .doc h2 {
+                font-size: 1.25rem;
+                margin-top: 30px;
+            }
+            pre {
+                padding: 14px 16px;
+                font-size: 0.8rem;
+            }
+            .terminal-body {
+                height: 320px;
+                padding: 16px;
+                font-size: 0.78rem;
+            }
+            .anim-controls {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+                padding: 12px 16px;
+            }
+            .ctrl-btns {
+                justify-content: center;
+            }
+            .frame-info {
+                text-align: center;
+                font-size: 0.78rem;
+            }
+            .speed-row {
+                justify-content: center;
+            }
+            .quiz-card {
+                padding: 20px;
+            }
+            .quiz-hdr h2 {
+                font-size: 1.05rem;
+            }
+            .q-text {
+                font-size: 0.95rem;
+            }
+            .opt {
+                padding: 12px 14px;
+                font-size: 0.88rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar Backdrop -->
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar">
+    <div class="brand">
+        <div class="brand-icon">Ω</div>
+        <div class="brand-name">GSR Academy</div>
+    </div>
+
+    <div class="prog-card">
+        <div class="prog-row">
+            <span>Course Progress</span>
+            <span id="pct">12%</span>
+        </div>
+        <div class="prog-track">
+            <div class="prog-fill" id="pfill" style="width:12%"></div>
+        </div>
+        <div class="prog-label">3 of 24 chapters unlocked</div>
+    </div>
+
+    <nav class="nav">
+        <div class="nav-section">Module 1 — Fundamentals</div>
+        <div class="nav-item active" onclick="loadChapter(1)">
+            <span>Chapter 1: Data Representation</span>
+            <span class="nav-badge">✓</span>
+        </div>
+        <div class="nav-item" onclick="loadChapter(2)">
+            <span>Chapter 2: Memory &amp; CPU Architecture</span>
+            <span class="nav-badge">✓</span>
+        </div>
+        <div class="nav-item" onclick="loadChapter(3)">
+            <span>Chapter 3: OS Networking Basics</span>
+            <span class="nav-badge">NEW</span>
+        </div>
+        <div class="nav-section">Upcoming Modules</div>
+        <div class="nav-item locked"><span>Module 2: Network Basics</span></div>
+        <div class="nav-item locked"><span>Module 3: The OSI Model</span></div>
+        <div class="nav-item locked"><span>Module 4: TCP/IP Model</span></div>
+        <div class="nav-item locked"><span>Module 5: Physical Layer</span></div>
+        <div class="nav-item locked"><span>Module 6: Ethernet &amp; Layer 2</span></div>
+        <div class="nav-item locked"><span>Module 7: IP Addressing</span></div>
+        <div class="nav-item locked"><span>Module 8: Routing</span></div>
+        <div class="nav-item locked"><span>Module 9: LAN Switching</span></div>
+        <div class="nav-item locked"><span>Module 10: Transport Layer</span></div>
+    </nav>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+    <!-- Header -->
+    <div id="header">
+        <div class="hdr-title">
+            <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle Menu">☰</button>
+            <div>
+                <h1 id="ch-title">Chapter 1: Data Representation</h1>
+                <p id="ch-sub">Binary, Hexadecimal, ASCII, Unicode, Bits &amp; Bytes</p>
+            </div>
+        </div>
+        <div class="hdr-right">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('theory')">📖 Theory</button>
+                <button class="tab-btn" onclick="switchTab('anim')">▶ Animations</button>
+                <button class="tab-btn" onclick="switchTab('labs')">🔬 Labs</button>
+                <button class="tab-btn" onclick="switchTab('quiz')">🎯 Quiz</button>
+            </div>
+            <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle Day/Night">☀️</button>
+        </div>
+    </div>
+
+    <!-- Theory -->
+    <div class="pane active" id="pane-theory">
+        <div class="doc" id="theory-body"></div>
+    </div>
+
+    <!-- Animations -->
+    <div class="pane" id="pane-anim">
+        <div class="anim-wrap">
+            <div class="anim-tabs" id="anim-tabs"></div>
+            <div class="terminal">
+                <div class="terminal-bar">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                    <span class="terminal-title" id="anim-title">Binary Conversion</span>
+                </div>
+                <div class="terminal-body" id="anim-body"></div>
+            </div>
+            <div class="anim-controls">
+                <div class="ctrl-btns">
+                    <button class="ctrl-btn" onclick="prevFr()" title="Previous">◀</button>
+                    <button class="ctrl-btn ctrl-play" id="playBtn" onclick="togglePlay()">▶</button>
+                    <button class="ctrl-btn" onclick="nextFr()" title="Next">▶</button>
+                </div>
+                <div class="frame-info" id="frameInfo">Frame 1 of 1</div>
+                <div class="speed-row">
+                    <span>Speed:</span>
+                    <select class="speed-sel" id="speedSel" onchange="updateSpeed()">
+                        <option value="2200">Slow (2.2s)</option>
+                        <option value="1100" selected>Normal (1.1s)</option>
+                        <option value="550">Fast (0.55s)</option>
+                        <option value="250">Turbo (0.25s)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Labs -->
+    <div class="pane" id="pane-labs">
+        <div class="labs-doc doc" id="labs-body"></div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="pane" id="pane-quiz">
+        <div class="quiz-wrap">
+            <div class="quiz-card">
+                <div id="q-state">
+                    <div class="quiz-hdr">
+                        <h2>Chapter Assessment</h2>
+                        <div class="quiz-badge" id="q-prog">Q 1 of 5</div>
+                    </div>
+                    <div class="q-progress"><div class="q-progress-fill" id="q-fill" style="width:0%"></div></div>
+                    <div class="q-text" id="q-text"></div>
+                    <div class="options" id="q-opts"></div>
+                    <div class="explanation" id="q-exp"></div>
+                    <div class="quiz-actions">
+                        <button class="btn btn-cyan" id="q-btn" onclick="submitAnswer()" disabled>Submit Answer</button>
+                    </div>
+                </div>
+                <div id="q-result" style="display:none">
+                    <div class="result-wrap">
+                        <h2>Assessment Complete!</h2>
+                        <div class="score-ring" id="score-ring">0%</div>
+                        <p id="score-msg">Result</p>
+                        <div class="cert-box" id="cert" style="display:none">
+                            <h4>🏆 Chapter Milestone Achieved</h4>
+                            <p style="font-size:0.88rem;color:var(--text-2);">You've demonstrated strong understanding of this chapter's concepts. Well done!</p>
+                        </div>
+                        <button class="btn btn-cyan" onclick="restartQuiz()">Retake Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== DATA ENGINE ===== -->
+<script>
+// ==========================================
+// CHAPTER DATA
+// ==========================================
+const CHAPTERS = {
+
+// ──────────────────────────────
+// CHAPTER 1: DATA REPRESENTATION
+// ──────────────────────────────
+1: {
+title: "Chapter 1: Data Representation",
+sub: "Binary, Hexadecimal, ASCII, Unicode, Bits & Bytes",
+theory: `
+<h1>Module 1, Chapter 1: Data Representation</h1>
+
+<div class="callout">
+<div class="callout-title">🔦 Stage 1 — Layman Explanation</div>
+<p><strong>The Light Switch Analogy:</strong> Every digital device is built from billions of tiny electrical switches. A switch can only be ON (1) or OFF (0). This single value is called a <strong>Bit</strong> (Binary Digit). With 1 switch you can express 2 states. With 8 switches you can express 2⁸ = 256 unique states. A group of 8 bits is called a <strong>Byte</strong> (or <strong>Octet</strong> in networking).</p>
+<p><strong>The Locker Room Analogy (Hexadecimal):</strong> Reading "11010111" is error-prone. So we split the byte into two groups of 4 bits called <strong>Nibbles</strong>. Each nibble has 16 states (0–15). We represent values 10–15 as A–F. This is <strong>Hexadecimal (Base-16)</strong>. One byte = exactly 2 hex characters (e.g., <code>0xD7</code>). Every byte you see in Wireshark is printed in hex.</p>
+</div>
+
+<h2>Stage 2 — Visual Learning: Bit Positional Values</h2>
+<p>Each bit in a byte represents a power of 2. Reading left-to-right, the leftmost bit (MSB) has the highest weight:</p>
+
+<table>
+<thead><tr><th>Bit Position</th><th>7 (MSB)</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0 (LSB)</th></tr></thead>
+<tbody>
+<tr><td>Power of 2</td><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+<tr><td>Example: <code>11010111</code></td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>Contribution</td><td>128</td><td>64</td><td>0</td><td>16</td><td>0</td><td>4</td><td>2</td><td>1</td></tr>
+</tbody>
+</table>
+<p><strong>Sum:</strong> 128 + 64 + 0 + 16 + 0 + 4 + 2 + 1 = <strong>215 decimal = 0xD7 hex</strong></p>
+
+<h2>Stage 3 — Practical Example</h2>
+<p>View raw hex bytes in <strong>Windows PowerShell</strong>:</p>
+<pre><code class="pwsh">"Hello Net" | Format-Hex
+# Output:
+# 00000000   48 65 6C 6C 6F 20 4E 65 74 0D 0A   Hello Net..</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>On <strong>Linux / macOS</strong>:</p>
+<pre><code class="bash">echo -n "Hello Net" | xxd
+# Output:
+# 00000000: 4865 6c6c 6f20 4e65 74               Hello Net</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>In <strong>Wireshark</strong>: the first byte of an IPv4 header is <code>0x45</code>. High nibble <code>4</code> = IPv4 version. Low nibble <code>5</code> = IHL (5 × 4 = 20-byte header).</p>
+
+<h2>Stage 4 — Technical Explanation</h2>
+<h3>ASCII (American Standard Code for Information Interchange)</h3>
+<p>RFC 20 standardises ASCII. It is a 7-bit encoding defining 128 characters:</p>
+<ul>
+<li><strong>0–31:</strong> Control codes (<code>0x0A</code> = Line Feed, <code>0x0D</code> = Carriage Return, <code>0x09</code> = Tab)</li>
+<li><strong>32–126:</strong> Printable characters (letters, digits, punctuation)</li>
+<li><strong>127:</strong> DEL (Delete)</li>
+</ul>
+
+<h3>UTF-8 (RFC 3629)</h3>
+<p>Variable-width encoding spanning 1–4 bytes per character covering all 1,112,064 valid Unicode code points:</p>
+<table>
+<thead><tr><th>Code Point Range</th><th>Byte Count</th><th>Byte Pattern</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>U+0000 – U+007F</td><td>1 byte</td><td><code>0xxxxxxx</code></td><td>'A' = 0x41</td></tr>
+<tr><td>U+0080 – U+07FF</td><td>2 bytes</td><td><code>110xxxxx 10xxxxxx</code></td><td>'ñ' = 0xC3 0xB1</td></tr>
+<tr><td>U+0800 – U+FFFF</td><td>3 bytes</td><td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td><td>'€' = 0xE2 0x82 0xAC</td></tr>
+<tr><td>U+10000 – U+10FFFF</td><td>4 bytes</td><td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td><td>😀 = 0xF0 0x9F 0x98 0x80</td></tr>
+</tbody>
+</table>
+
+<h3>Two's Complement (Signed Integers)</h3>
+<p>The standard way to represent negative numbers in hardware — eliminating two-zero ambiguity and enabling subtraction via the same adder circuit as addition:</p>
+<ol>
+<li>Write the positive binary value: +5 = <code>00000101</code></li>
+<li>Invert all bits (One's Complement): <code>11111010</code></li>
+<li>Add 1 (Two's Complement): <code>11111011</code> = <strong>-5 in 8-bit signed form (0xFB)</strong></li>
+</ol>
+
+<h2>Stage 5 — Deep Internal Working: Endianness</h2>
+<p>Endianness describes byte ordering in memory for multi-byte values:</p>
+<table>
+<thead><tr><th>Model</th><th>Used By</th><th>Value 0x12345678 at address 0x00</th></tr></thead>
+<tbody>
+<tr><td><strong>Little-Endian (Host)</strong></td><td>Intel x86, ARM (default)</td><td>78 56 34 12</td></tr>
+<tr><td><strong>Big-Endian (Network)</strong></td><td>IP/TCP headers, SPARC, MIPS</td><td>12 34 56 78</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+<div class="callout-title">⚠️ Critical for Socket Programmers</div>
+<p>Before writing a port number or IP address to a raw socket on an x86 system, you <em>must</em> swap it to Network Byte Order. Use <code>htons()</code> for 16-bit values (ports) and <code>htonl()</code> for 32-bit values (IPs). Forgetting this causes silent connection failures — the packet shows port 20480 (decimal) instead of port 80 because 0x0050 was transmitted as 0x5000.</p>
+</div>
+
+<h3>NIC Interrupt & DMA Processing</h3>
+<p>When bits arrive on the wire:</p>
+<ol>
+<li><strong>PHY layer</strong> reconstructs the bit stream and re-clocks it.</li>
+<li><strong>NIC MAC</strong> validates the FCS (CRC-32 checksum) and discards corrupted frames.</li>
+<li><strong>DMA engine</strong> copies the frame bytes directly from the NIC FIFO into system RAM (into a pre-allocated ring buffer descriptor), bypassing the CPU.</li>
+<li><strong>Hardware interrupt (IRQ/MSI-X)</strong> is asserted to the CPU.</li>
+<li>CPU jumps to the NIC driver's Interrupt Service Routine (ISR), which schedules a <strong>SoftIRQ</strong> for deferred processing.</li>
+<li>The kernel network stack processes the frame via <code>__netif_receive_skb()</code>.</li>
+</ol>
+
+<h2>Stage 6 — Enterprise Perspective</h2>
+<p><strong>Protocol Buffers (Protobuf) vs JSON:</strong> Google's internal services exchange billions of RPC calls per second. JSON serialises a number like <code>4294967295</code> as 10 ASCII bytes. Protobuf encodes it as a 5-byte varint. At billion-call scale this saves terabytes of bandwidth and hundreds of CPU cores daily.</p>
+<p><strong>ASN.1 / PER in 5G NR:</strong> 5G base station (gNB) to core network interfaces use ASN.1 Packed Encoding Rules — a bit-level packing scheme — to maximise spectral efficiency on constrained wireless backhaul links.</p>
+
+<h2>Stage 7 — Security Perspective</h2>
+<h3>Integer Overflow Attack</h3>
+<p>A C program stores the number of received packets in an <code>unsigned char</code> (8-bit). If a malformed protocol message tricks the counter to reach 256, it wraps to 0. An attacker can exploit this to bypass accounting limits or crash the system with a divide-by-zero in subsequent code.</p>
+<h3>Bit-Flipping Attack (Without AEAD)</h3>
+<p>In CBC-mode AES encryption (without authentication), flipping a bit in ciphertext block N predictably corrupts block N-1 plaintext and flips the same bit in block N. An attacker can modify encrypted fields (e.g., flip the "admin=0" flag to "admin=1") without knowing the encryption key. <strong>Defence:</strong> AES-GCM (AEAD) appends a 128-bit authentication tag that makes any bit modification detectable.</p>
+
+<h2>Stage 8 — Troubleshooting: UTF-8 Database Corruption</h2>
+<div class="callout danger">
+<div class="callout-title">🚨 Real Incident</div>
+<p><strong>Symptoms:</strong> Customer names in invoices display as "Gaurav SiÃ±gh" instead of "Gaurav Siñgh". Reports crash for entries with non-ASCII names.</p>
+<p><strong>Diagnosis:</strong> <code>tcpdump</code> capture of the DB client shows the name sent as UTF-8 bytes <code>C3 B1</code> for 'ñ'. The database server connection is configured as ISO-8859-1. Under Latin-1, each byte is a separate character: <code>0xC3 = 'Ã'</code>, <code>0xB1 = '±'</code>.</p>
+<p><strong>Root Cause:</strong> A DBA changed the connection pool's <code>characterEncoding</code> parameter from <code>utf8mb4</code> to <code>latin1</code> during a migration, without testing non-ASCII input.</p>
+<p><strong>Fix:</strong> Set <code>characterEncoding=utf8mb4</code> in the connection string. Alter table columns to <code>CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci</code>. Run data repair scripts to re-encode garbled rows.</p>
+</div>
+
+<h2>Stage 9 — Interview Questions</h2>
+<ul>
+<li><strong>Q:</strong> Why does the Internet use Big-Endian while most CPUs use Little-Endian?<br><strong>A:</strong> Big-Endian (Network Byte Order) was standardised early (RFC 1700) for interoperability across heterogeneous CPU architectures. Big-Endian aligns with human-readable left-to-right notation, simplifying packet header analysis. Intel/AMD use Little-Endian because it allows multi-byte additions to start at the lowest address (byte 0), simplifying hardware adder design.</li>
+<li><strong>Q:</strong> What happens when you truncate a UTF-8 string at a random byte offset?<br><strong>A:</strong> You risk splitting a multi-byte character sequence, creating an invalid byte sequence. Destination parsers (XML, JSON, HTTP) will raise encoding errors or silently corrupt characters. Always validate that truncation points fall on character boundaries.</li>
+<li><strong>Q:</strong> Explain how Two's Complement allows the CPU to perform subtraction without a separate subtract circuit.<br><strong>A:</strong> A - B is equivalent to A + (Two's Complement of B). The ALU only needs an adder and a bitwise NOT gate to compute Two's Complement. This halves the circuit complexity and allows unified pipelining for ADD and SUB instructions.</li>
+</ul>
+
+<h2>Stage 10 — Revision Sheet</h2>
+<table>
+<thead><tr><th>Concept</th><th>Key Fact</th></tr></thead>
+<tbody>
+<tr><td>Bit</td><td>0 or 1. Two possible states per bit.</td></tr>
+<tr><td>Byte / Octet</td><td>8 bits. Values 0–255.</td></tr>
+<tr><td>Nibble</td><td>4 bits. One hex character. Values 0–15 (0x0–0xF).</td></tr>
+<tr><td>ASCII</td><td>7-bit, 128 chars, RFC 20. English only.</td></tr>
+<tr><td>UTF-8</td><td>Variable 1–4 bytes, RFC 3629. Full Unicode. Backwards-compatible with ASCII.</td></tr>
+<tr><td>Two's Complement</td><td>Invert + add 1. MSB = sign bit (1 = negative).</td></tr>
+<tr><td>Little-Endian</td><td>LSB at lowest address. Intel x86, ARM default.</td></tr>
+<tr><td>Big-Endian</td><td>MSB at lowest address. Network Byte Order (RFC 1700).</td></tr>
+<tr><td>htons() / htonl()</td><td>Host→Network byte swap. <strong>Always use for socket ports/IPs.</strong></td></tr>
+<tr><td>FCS / CRC-32</td><td>NIC hardware validates frame integrity before DMA.</td></tr>
+</tbody>
+</table>
+`,
+anims: [
+{name:"Binary Conversion (÷2)", frames:[
+"▶ Convert Decimal 215 to Binary\n\nMethod: Divide repeatedly by 2 and record remainders\nfrom bottom to top (LSB → MSB)\n\nValue:  [ _ _ _ _ _ _ _ _ ]",
+"Step 1:  215 ÷ 2 = 107  remainder → 1\n\nValue:  [ _ _ _ _ _ _ _ 1 ]\n                        ↑ LSB",
+"Step 2:  107 ÷ 2 =  53  remainder → 1\n\nValue:  [ _ _ _ _ _ _ 1 1 ]",
+"Step 3:   53 ÷ 2 =  26  remainder → 1\n\nValue:  [ _ _ _ _ _ 1 1 1 ]",
+"Step 4:   26 ÷ 2 =  13  remainder → 0\n\nValue:  [ _ _ _ _ 0 1 1 1 ]",
+"Step 5:   13 ÷ 2 =   6  remainder → 1\n\nValue:  [ _ _ _ 1 0 1 1 1 ]",
+"Step 6:    6 ÷ 2 =   3  remainder → 0\n\nValue:  [ _ _ 0 1 0 1 1 1 ]",
+"Step 7:    3 ÷ 2 =   1  remainder → 1\n\nValue:  [ _ 1 0 1 0 1 1 1 ]",
+"Step 8:    1 ÷ 2 =   0  remainder → 1   ← STOP (quotient = 0)\n\nValue:  [ 1 1 0 1 0 1 1 1 ]\n          ↑ MSB\n\n✅  215₁₀  =  11010111₂  =  0xD7₁₆"
+]},
+{name:"Endianness Byte Swap", frames:[
+"Host System: Intel x86 (Little-Endian)\nValue to transmit: 0x12345678 (TCP dest port area)\n\nRAM layout (lowest address first):\n  [0x00] = 0x78   ← LSB\n  [0x01] = 0x56\n  [0x02] = 0x34\n  [0x03] = 0x12   ← MSB",
+"CPU executes htonl() / BSWAP instruction:\nReverses byte order to Network Byte Order (Big-Endian)\n\n  [0x00] = 0x12   ← MSB (now first)\n  [0x01] = 0x34\n  [0x02] = 0x56\n  [0x03] = 0x78   ← LSB (now last)",
+"NIC Ring Buffer Serialization:\nBytes transmitted onto the wire, MSB first:\n\n  0x12 ──────────────────────→ [wire]\n  0x34 ──────────────────────→ [wire]\n  0x56 ──────────────────────→ [wire]\n  0x78 ──────────────────────→ [wire]\n\nRemote device reads in natural Big-Endian order.",
+"Router (MIPS, Big-Endian):\nReceives bytes into memory in wire order.\nNo byte swap needed — reads directly as 0x12345678 ✅\n\nWhereas x86 host without htonl() would have transmitted:\n  0x78 first → router reads 0x78563412 ← WRONG PORT! ❌"
+]}
+],
+labs: `
+<h1>Labs — Data Representation</h1>
+<p>All scripts are saved at: <code>f:\\Learning\\Computer Network\\CN FULL Course\\Module_01_Computer_Fundamentals\\Chapter_01_Data_Representation\\labs\\</code></p>
+
+<h3>Lab 1 — Beginner: Command-Line Hex Dumps</h3>
+<p><strong>Windows PowerShell</strong> — view raw bytes of a string:</p>
+<pre><code class="pwsh">"Hello Net" | Format-Hex
+# Look up ASCII table: 48=H, 65=e, 6C=l, 6F=o, 20=Space</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p><strong>Linux/macOS</strong> — view hex with character legend:</p>
+<pre><code class="bash">echo -n "Hello Net" | xxd</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 2 — Intermediate: Hex Patching a File</h3>
+<p>Patch byte index 3 of <code>target.txt</code> (changing '!' to '?') at the raw binary level:</p>
+<pre><code class="python"># patch.py  (already created in your workspace)
+with open("target.txt", "r+b") as f:
+    f.seek(3)         # Go to 4th byte (0-indexed)
+    f.write(b"\\x3f")  # 0x3F = '?'
+print("Patched!")</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 3 — Advanced: IPv4 Header Binary Parser</h3>
+<pre><code class="python"># ip_parser.py  (already created in your workspace)
+import struct
+
+raw = b"\\x45\\x00\\x00\\x28\\x1c\\x46\\x40\\x00\\x40\\x06\\xb4\\x0d\\xc0\\xa8\\x01\\x0a\\xc0\\xa8\\x01\\x01"
+fields = struct.unpack(">BBHHHBBH4s4s", raw)
+
+version = fields[0] >> 4          # High nibble
+ihl     = fields[0] & 0x0F        # Low nibble
+ttl     = fields[5]
+proto   = fields[6]
+src     = ".".join(str(b) for b in fields[8])
+dst     = ".".join(str(b) for b in fields[9])
+
+print(f"Version: IPv{version} | IHL: {ihl*4}B | TTL: {ttl} | Proto: {proto}")
+print(f"Src: {src}  →  Dst: {dst}")</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>Run: <code>python ip_parser.py</code> — expected output: <em>Version: IPv4 | IHL: 20B | TTL: 64 | Proto: 6</em></p>
+
+<h3>Lab 4 — Expert: Manual Ethernet Frame Dissection</h3>
+<p>Decode this hex dump manually, field by field:</p>
+<pre><code>52 54 00 12 35 02  08 00 27 c9 12 d1  08 00
+45 00 00 28 01 02  40 00 40 06 7c 4d
+0a 00 02 0f  0a 00 02 02
+00 50 01 bb  00 00 00 01 00 00 00 00  50 02 20 00 5f 11 00 00</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>Answer these questions: (1) Destination MAC? (2) EtherType? (3) Source IP? (4) Destination Port in decimal?</p>
+
+<h3>Lab 5 — Enterprise: JSON vs Binary Serialization Benchmark</h3>
+<p>Run the pre-built benchmark script to see real bandwidth and speed savings:</p>
+<pre><code class="python">python benchmark.py
+# Expected output:
+# JSON Output Size:    93 bytes
+# Binary Output Size:  18 bytes
+# Bandwidth Savings:  80.65%
+# Binary is 8.21x faster than JSON</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+`,
+quiz: [
+{q:"What is the maximum decimal value representable by a single byte (8 bits)?",opts:["127","128","255","256"],ans:2,exp:"A byte = 8 bits = 2⁸ = 256 states. Counting from 0, max value = 255."},
+{q:"If a CPU is Little-Endian, how is 0xAABBCCDD stored starting at address 0x00?",opts:["AA BB CC DD","DD CC BB AA","CC DD AA BB","BB AA DD CC"],ans:1,exp:"Little-Endian stores the Least Significant Byte (0xDD) at the lowest memory address."},
+{q:"UTF-8 encodes standard ASCII letters (U+0000–U+007F) using how many bytes?",opts:["1 byte","2 bytes","3 bytes","4 bytes"],ans:0,exp:"UTF-8 uses 1 byte (pattern 0xxxxxxx) for the first 128 code points — identical to ASCII."},
+{q:"What is the 8-bit Two's Complement representation of −1?",opts:["10000001","11111110","11111111","01111111"],ans:2,exp:"+1 = 00000001 → invert → 11111110 → add 1 → 11111111 (0xFF)."},
+{q:"Which function swaps a 16-bit port value from Host Byte Order to Network Byte Order in C?",opts:["ntohl()","htonl()","htons()","ntohs()"],ans:2,exp:"htons() (Host To Network Short) swaps a 16-bit value. Ports are 16-bit, so this is correct."}
+]
+},
+
+// ──────────────────────────────────────────
+// CHAPTER 2: MEMORY & CPU ARCHITECTURE
+// ──────────────────────────────────────────
+2: {
+title: "Chapter 2: Memory & CPU Architecture",
+sub: "Registers, Cache Hierarchies, Virtual Memory, NUMA & Performance",
+theory: `
+<h1>Module 1, Chapter 2: Memory, CPU &amp; Storage Architecture</h1>
+
+<div class="callout">
+<div class="callout-title">🍳 Stage 1 — Layman Explanation: The Restaurant Kitchen</div>
+<p>Imagine you are the head chef in a packed restaurant. Your job is to cook meals (process packets) as fast as possible.</p>
+<p><strong>Your Hands (Registers):</strong> What you're holding right now. Instantaneous to access. Can hold almost nothing.</p>
+<p><strong>Cutting Board (L1 Cache):</strong> Within arm's reach. Blazing fast, holds a few ingredients.</p>
+<p><strong>Spice Rack (L2 Cache):</strong> Two steps away. Still fast, holds more.</p>
+<p><strong>Shared Prep Table (L3 Cache):</strong> Across the kitchen. All chefs share it. Slower but bigger.</p>
+<p><strong>Kitchen Counter (RAM):</strong> Big, holds everything for tonight's service. But you have to walk to it.</p>
+<p><strong>Basement Pantry (Disk Storage):</strong> Massive. Retains everything even after closing. But walking downstairs takes a long time.</p>
+</div>
+
+<h2>Stage 2 — Visual Learning: The Memory Latency Pyramid</h2>
+<p>Scaled to human time (assuming 1 CPU cycle = 1 second):</p>
+<table>
+<thead><tr><th>Storage Tier</th><th>Real Latency</th><th>Human-Scale Equivalent</th><th>Typical Size</th></tr></thead>
+<tbody>
+<tr><td>CPU Registers</td><td>&lt; 0.5 ns</td><td>1 second</td><td>Bytes (~1 KB)</td></tr>
+<tr><td>L1 Cache (SRAM)</td><td>1–2 ns</td><td>2–4 seconds</td><td>32–64 KB/core</td></tr>
+<tr><td>L2 Cache (SRAM)</td><td>3–6 ns</td><td>10–15 seconds</td><td>256 KB – 1 MB</td></tr>
+<tr><td>L3 Cache (SRAM, shared)</td><td>10–20 ns</td><td>~40 seconds</td><td>8 – 64 MB</td></tr>
+<tr><td>Main Memory (DRAM)</td><td>60–100 ns</td><td>~4 minutes</td><td>8 GB – 1 TB</td></tr>
+<tr><td>NVMe SSD</td><td>20–100 µs</td><td>~1.5 days</td><td>256 GB – 8 TB</td></tr>
+<tr><td>SATA HDD</td><td>5–10 ms</td><td>~4.7 months</td><td>1 TB – 20 TB</td></tr>
+</tbody>
+</table>
+
+<h2>Stage 3 — Practical Example</h2>
+<pre><code class="pwsh"># Windows: Check CPU specs and cache sizes
+wmic cpu get Name, NumberOfCores, NumberOfLogicalProcessors, L2CacheSize, L3CacheSize</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="pwsh"># Windows: Top 5 processes by CPU usage
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, WorkingSet64</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="bash"># Linux: cache topology
+lscpu | grep -i cache
+# L1d cache: 48K, L1i cache: 32K, L2 cache: 512K, L3 cache: 16384K</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h2>Stage 4 — Technical Explanation</h2>
+<h3>CPU Core Internal Components</h3>
+<ul>
+<li><strong>Registers:</strong> <code>RIP</code> (instruction pointer), <code>RSP</code> (stack pointer), <code>RAX</code>–<code>R15</code> (general purpose). Access in &lt; 1 clock cycle.</li>
+<li><strong>ALU (Arithmetic Logic Unit):</strong> Executes integer arithmetic (ADD, SUB, MUL, DIV) and bitwise operations (AND, OR, XOR, NOT, SHL, SHR).</li>
+<li><strong>FPU / SIMD Unit:</strong> Processes floating-point and vector operations (AVX-512, ARM NEON). Handles IEEE 754 single/double precision math.</li>
+</ul>
+
+<h3>Cache Line = 64 Bytes</h3>
+<p>Data moves between RAM and cache in fixed <strong>64-byte cache line</strong> blocks. If a 60-byte IPv4 packet header starts at a 64-byte-aligned address, the entire header is pulled into L1 cache on the first access — all subsequent field lookups (IP addresses, ports, TTL) are instantaneous cache hits.</p>
+
+<h3>SRAM vs DRAM</h3>
+<table>
+<thead><tr><th>Property</th><th>SRAM</th><th>DRAM</th></tr></thead>
+<tbody>
+<tr><td>Cell design</td><td>6 transistors / bit</td><td>1 transistor + 1 capacitor / bit</td></tr>
+<tr><td>Refresh needed?</td><td>No</td><td>Yes (every ~64 ms)</td></tr>
+<tr><td>Speed</td><td>0.5–2 ns</td><td>60–100 ns</td></tr>
+<tr><td>Density</td><td>Low (expensive)</td><td>Very high (cheap)</td></tr>
+<tr><td>Used for</td><td>L1 / L2 / L3 caches</td><td>Main system RAM</td></tr>
+</tbody>
+</table>
+
+<h2>Stage 5 — Deep Internal Working</h2>
+<h3>Instruction Pipeline (5-Stage)</h3>
+<p>Modern CPUs execute instructions in overlapping pipeline stages: <strong>Fetch → Decode → Execute → Memory Access → Write-Back</strong>. On every clock cycle, each stage processes a different instruction simultaneously, achieving near-one-instruction-per-cycle throughput.</p>
+
+<h3>Branch Prediction & Pipeline Flushing</h3>
+<p>When the CPU encounters a conditional jump (<code>if/else</code> / <code>JNE</code> instruction), it guesses which path will be taken (branch prediction) and speculatively executes it. If the guess is wrong, the pipeline must be <strong>flushed</strong> — all speculatively computed register values are discarded and the pipeline restarts from the correct branch. This costs 10–20 wasted cycles.</p>
+
+<h3>Context Switching Internals</h3>
+<ol>
+<li>Timer interrupt fires. CPU jumps to OS scheduler.</li>
+<li>Scheduler saves all register values (<code>RAX</code>–<code>R15</code>, <code>RIP</code>, <code>RSP</code>, FPU state) to the Thread Control Block (TCB) in kernel memory.</li>
+<li>If switching between processes: TLB is flushed (or PCID tags used to preserve entries).</li>
+<li>New thread's registers are loaded from its TCB.</li>
+<li>CPU resumes at the new <code>RIP</code>.</li>
+</ol>
+<p>On a server handling 100,000 TCP connections, excessive context switching (one per connection per event) wastes thousands of cycles per second. This is why <strong>event-driven I/O</strong> (<code>epoll</code>, IOCP) is essential.</p>
+
+<h3>Virtual Memory & Page Tables</h3>
+<ul>
+<li><strong>Page size:</strong> 4 KB (standard), 2 MB / 1 GB (huge pages).</li>
+<li><strong>MMU:</strong> Translates virtual address → physical frame on every memory access.</li>
+<li><strong>TLB:</strong> Hardware cache of recent translations. A TLB miss adds ~10 ns and forces a page table walk.</li>
+<li><strong>Page Fault:</strong> Occurs when a virtual page is not mapped in RAM. OS loads the page from disk swap. Takes milliseconds.</li>
+</ul>
+
+<h2>Stage 6 — Enterprise Perspective</h2>
+<h3>NUMA (Non-Uniform Memory Access)</h3>
+<p>A dual-socket server has two AMD EPYC CPUs. Each CPU has a direct memory controller connected to local RAM slots. Accessing <em>local</em> RAM takes 60 ns. Accessing RAM <em>across the interconnect</em> (Infinity Fabric) takes 120–200 ns — 2–3× slower.</p>
+<p><strong>Network application rule:</strong> Always allocate packet buffers from the NUMA node local to the CPU core running the packet processing thread. Use <code>numactl --cpunodebind=0 --membind=0</code> in Linux.</p>
+<h3>DPDK (Data Plane Development Kit)</h3>
+<p>DPDK bypasses the OS kernel entirely. The application polls the NIC ring buffer directly in user-space (busy-poll loop), eliminating interrupt overhead and context switches. This achieves 80+ Gbps packet processing on commodity servers.</p>
+
+<h2>Stage 7 — Security Perspective</h2>
+<h3>Rowhammer (DRAM)</h3>
+<p>DRAM cells are densely packed. Hammering (repeated reads of) a memory row depletes capacitor charge in adjacent rows, causing bit flips. Attackers can flip bits in kernel page tables from user space, gaining root access. <strong>Mitigation:</strong> Target Row Refresh (TRR) in DDR4/DDR5, ECC RAM.</p>
+<h3>Spectre &amp; Meltdown</h3>
+<p>Both exploit speculative execution side channels. Spectre trains the CPU branch predictor to speculatively execute code reading privileged memory. The read is rolled back (no architectural effect) but leaves a residue in the L1 cache. The attacker measures cache access times to reconstruct the secret. <strong>Mitigation:</strong> Kernel Page Table Isolation (KPTI), retpoline compiler barriers, microcode updates.</p>
+
+<h2>Stage 8 — Troubleshooting: Cache Line Bouncing (False Sharing)</h2>
+<div class="callout danger">
+<div class="callout-title">🚨 Real Outage — Software Load Balancer Dropping Packets</div>
+<p><strong>Symptoms:</strong> 100 Gbps capable server handling only 12 Gbps under load. CPU utilisation appears normal at 30%.</p>
+<p><strong>Diagnosis:</strong> <code>perf stat</code> reveals a massive <code>cache-misses</code> rate. Two worker threads on cores 0 and 4 update adjacent fields in a shared stats struct: thread 0 updates <code>stats.rx_packets</code> and thread 4 updates <code>stats.rx_bytes</code>. Both fields reside in the same 64-byte cache line.</p>
+<p><strong>Root Cause:</strong> Every write by thread 0 invalidates the cache line on core 4 (MESI protocol cache coherency). Thread 4 must re-fetch the line from RAM. They invalidate each other thousands of times per second. <em>Cache Line Bouncing</em>.</p>
+<p><strong>Fix:</strong> Pad the struct so each counter occupies its own 64-byte-aligned cache line:</p>
+</div>
+<pre><code class="c">struct stats {
+    uint64_t rx_packets __attribute__((aligned(64)));
+    uint8_t  _pad0[56];
+    uint64_t rx_bytes   __attribute__((aligned(64)));
+    uint8_t  _pad1[56];
+};</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h2>Stage 9 — Interview Questions</h2>
+<ul>
+<li><strong>Q:</strong> What is the difference between a cache miss and a page fault?<br><strong>A:</strong> A cache miss means data is not in L1/L2/L3 and must be fetched from DRAM (60–100 ns). A page fault means a virtual page is not mapped in RAM and must be read from disk by the OS kernel (milliseconds — thousands of times slower).</li>
+<li><strong>Q:</strong> Why does DPDK bypass the OS kernel?<br><strong>A:</strong> Standard kernel networking requires: hardware interrupt → context switch to kernel → packet copy → context switch to user space. At 40–100 Gbps, these overheads consume all available CPU time. DPDK eliminates interrupts and copies by polling the NIC ring buffer directly in user space.</li>
+<li><strong>Q:</strong> FAANG-level: Design a data structure for tracking packet counters across 32 CPU cores with zero contention.<br><strong>A:</strong> Use per-core counter arrays aligned to 64-byte cache lines. Each core writes only to its own element. A periodic aggregator thread sums all per-core counters without locks, avoiding inter-core cache invalidation entirely.</li>
+</ul>
+
+<h2>Stage 10 — Revision Sheet</h2>
+<table>
+<thead><tr><th>Concept</th><th>Key Number / Fact</th></tr></thead>
+<tbody>
+<tr><td>Cache Line Width</td><td>64 bytes (universal in x86/ARM)</td></tr>
+<tr><td>L1 Cache Latency</td><td>1–2 ns</td></tr>
+<tr><td>DRAM Latency</td><td>60–100 ns (~50× slower than L1)</td></tr>
+<tr><td>Page Size (default)</td><td>4 KB</td></tr>
+<tr><td>False Sharing</td><td>Two threads write independent variables on same cache line → constant invalidation</td></tr>
+<tr><td>NUMA Access</td><td>Local RAM ≈ 60 ns. Remote RAM ≈ 120–200 ns.</td></tr>
+<tr><td>Spectre Mitigation</td><td>KPTI + retpoline + microcode</td></tr>
+<tr><td>DPDK</td><td>User-space NIC polling. Eliminates kernel IRQ overhead. Up to 80+ Gbps on commodity HW.</td></tr>
+</tbody>
+</table>
+`,
+anims: [
+{name:"CPU 5-Stage Pipeline", frames:[
+"CPU Pipeline: Fetch → Decode → Execute → Memory → WriteBack\n\nClock 1:\n[Fetch:I1]  [Decode:─]  [Exec:─]  [Mem:─]  [WB:─]",
+"Clock 2:\n[Fetch:I2]  [Decode:I1]  [Exec:─]  [Mem:─]  [WB:─]",
+"Clock 3 — Speculative execution begins (branch predicted):\n[Fetch:I3✦]  [Decode:I2]  [Exec:I1]  [Mem:─]  [WB:─]\n✦ I3 is speculative (guessed branch path)",
+"Clock 4 — Branch Misprediction DETECTED:\nI2 executed. Branch condition = FALSE. I3 was WRONG guess.\n\n⚠️  PIPELINE FLUSH — discard I3 from all stages\n[Fetch:─]  [Decode:─]  [Exec:─]  [Mem:I1]  [WB:─]\n~15 wasted cycles.",
+"Clock 5 — Pipeline restarts with correct branch target:\n[Fetch:I4]  [Decode:─]  [Exec:─]  [Mem:─]  [WB:I1]\nI4 is the correct instruction from the true branch."
+]},
+{name:"DMA NIC → RAM → CPU Cache", frames:[
+"─── Packet Arrival ───\n\nPhysical wire signal → NIC PHY layer\nNIC reconstructs bit stream, validates FCS (CRC-32).\nFrame placed in NIC onboard FIFO buffer.\n\nRAM[0xB8000000]: [ EMPTY RING BUFFER SLOT ]",
+"─── DMA Transfer ───\n\nNIC DMA engine copies frame bytes DIRECTLY to RAM\n(No CPU involvement! CPU is free to do other work)\n\nNIC FIFO ─────DMA Channel────→ RAM[0xB8000000]\n\nFrame now in sk_buff memory structure in kernel RAM.",
+"─── Hardware Interrupt ───\n\nNIC asserts MSI-X interrupt to CPU Core 2.\nCPU saves current task state, jumps to NIC ISR (Interrupt Service Routine).\nISR acknowledges interrupt, schedules NAPI/SoftIRQ for deferred processing.",
+"─── NAPI Poll / SoftIRQ ───\n\nKernel SoftIRQ runs on CPU Core 2.\nCalls __netif_receive_skb() → netif_receive_skb()\n→ ip_rcv() → tcp_v4_rcv() → tcp_data_queue()\nPacket reaches the TCP socket receive buffer (sk->sk_receive_queue).",
+"─── Cache Line Fetch ───\n\nApplication calls read() on TCP socket fd.\nCPU tries L1 Cache: MISS (packet just arrived in RAM).\n\nRAM[0xB8000000] → 64-byte cache line loaded into L1 Cache.\n\nCPU reads header fields from L1 Cache at 1–2 ns. ✅"
+]}
+],
+labs: `
+<h1>Labs — Memory &amp; CPU Architecture</h1>
+<p>Scripts at: <code>f:\\Learning\\Computer Network\\CN FULL Course\\Module_01_Computer_Fundamentals\\Chapter_02_Memory_CPU_Storage\\labs\\</code></p>
+
+<h3>Lab 1 — Beginner: CPU Affinity (Lock Process to Core)</h3>
+<pre><code class="pwsh"># Windows PowerShell: Lock Notepad to CPU Core 0 only
+$p = Start-Process notepad -PassThru
+$p.ProcessorAffinity = 1  # Binary 0001 = Core 0 only
+$p.ProcessorAffinity       # Verify</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="bash"># Linux: Launch process on cores 0 and 1 only
+taskset -c 0,1 python3 some_script.py</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 2 — Intermediate: Cache Locality Benchmark</h3>
+<pre><code class="python"># cache_locality.py (already in your workspace)
+import time, array
+
+SIZE = 10_000_000
+data = array.array('i', [1] * SIZE)
+
+t = time.time()
+for i in range(0, SIZE, 1):   _ = data[i]   # Sequential (cache hits)
+print(f"Sequential: {time.time()-t:.4f}s")
+
+t = time.time()
+for i in range(0, SIZE-64, 64): _ = data[i]  # Strided (cache misses)
+print(f"Strided:    {time.time()-t:.4f}s")
+# Result on your machine: Sequential was 1.21× faster per operation</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 3 — Advanced: Sequential vs Random Disk I/O</h3>
+<pre><code class="python"># storage_benchmark.py (already in your workspace)
+# Run it: python storage_benchmark.py
+# Expected: Sequential ~1700 MB/s vs Random ~140 MB/s on NVMe SSD</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 4 — Expert: Memory Allocator Overhead</h3>
+<pre><code class="python"># allocator_profile.py (already in workspace)
+# Measured: Object reuse is 1.48× faster than repeated malloc/free
+python allocator_profile.py</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 5 — Enterprise: NUMA Node Awareness</h3>
+<pre><code class="bash"># Linux: Check NUMA topology
+numactl --hardware
+
+# Run a network application pinned to NUMA node 0 CPU + memory
+numactl --cpunodebind=0 --membind=0 python3 server.py</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+`,
+quiz: [
+{q:"What is the standard width of a CPU cache line in modern x86/ARM processors?",opts:["8 bytes","32 bytes","64 bytes","128 bytes"],ans:2,exp:"All modern processors use 64-byte cache lines as the minimum data transfer unit between RAM and cache."},
+{q:"Which type of RAM uses capacitors that slowly leak charge, requiring periodic electrical refreshing?",opts:["SRAM","DRAM","EEPROM","Flash"],ans:1,exp:"DRAM uses 1 transistor + 1 capacitor per bit. Capacitors leak charge and must be refreshed every ~64ms."},
+{q:"What performance problem occurs when two threads on different CPU cores write to separate variables that happen to share the same 64-byte cache line?",opts:["Page fault","Pipeline stall","False sharing (cache line bouncing)","Branch misprediction"],ans:2,exp:"False sharing causes both cores to repeatedly invalidate each other's cache lines via the MESI protocol, forcing constant RAM re-fetches."},
+{q:"What is the latency difference between accessing local RAM vs remote RAM on a dual-socket NUMA server?",opts:["No difference","Remote is ~2× slower","Remote is 10× slower","Remote is 100× slower"],ans:1,exp:"Local DRAM access is ~60ns. Cross-NUMA-node access over the interconnect (Infinity Fabric, QPI) takes ~120–200ns — roughly 2–3× slower."},
+{q:"What technique does DPDK use to achieve 80+ Gbps packet processing on commodity hardware?",opts:["Larger packet buffers","Kernel bypass with user-space NIC polling","Faster CPU clock speeds","GPU-accelerated packet processing"],ans:1,exp:"DPDK eliminates hardware interrupt overhead and kernel context switches by polling the NIC ring buffer directly from user-space in a tight loop."}
+]
+},
+
+// ──────────────────────────────────────────
+// CHAPTER 3: OS NETWORKING BASICS
+// ──────────────────────────────────────────
+3: {
+title: "Chapter 3: OS Networking Basics",
+sub: "Sockets, Kernel Stack, System Calls, sk_buff, NAPI, Netfilter, Namespaces",
+theory: `
+<h1>Module 1, Chapter 3: OS Networking Basics</h1>
+
+<div class="callout">
+<div class="callout-title">📞 Stage 1 — Layman Explanation: The Telephone Exchange</div>
+<p>Think of your computer's OS networking stack as a <strong>telephone exchange building</strong>. Your application is a person sitting at a desk who wants to make a phone call. The <strong>socket</strong> is the telephone handset. The <strong>port number</strong> is your desk extension number. The OS kernel is the exchange operator who routes the call to the right person. The NIC is the physical telephone wire going out of the building.</p>
+<p>When someone calls you (a packet arrives), the operator (kernel) checks which extension (port/socket) it belongs to and rings your desk (wakes up your application's <code>recv()</code> call). You never deal with the wires — the kernel handles everything below your handset.</p>
+</div>
+
+<h2>Stage 2 — Visual Learning: The Linux Networking Stack</h2>
+<pre style="background:#030609;padding:20px;border-radius:10px;color:#38bdf8;font-family:var(--mono);font-size:0.85rem">
+┌─────────────────────────────────────────────────────┐
+│       USER SPACE APPLICATION (Python, Nginx, etc.)  │
+│                    send() / recv()                  │
+└──────────────────────┬──────────────────────────────┘
+                       │  System Call Interface (syscall)
+┌──────────────────────▼──────────────────────────────┐
+│              BSD SOCKET API (socket layer)          │
+│           socket() bind() listen() accept()         │
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│         TRANSPORT LAYER  (TCP / UDP / SCTP)         │
+│     Segmentation | Flow Control | Congestion Ctrl   │
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│       NETWORK LAYER  (IPv4 / IPv6)                  │
+│     Routing | Fragmentation | TTL processing        │
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│       NETFILTER HOOKS  (iptables / nftables)        │
+│  PREROUTING → INPUT → FORWARD → OUTPUT → POSTROUTING│
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│       DEVICE DRIVER LAYER  (e1000e, mlx5_core)      │
+│     sk_buff allocation | Ring buffer management     │
+└──────────────────────┬──────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────┐
+│       NETWORK INTERFACE CARD (NIC / PHY)            │
+│     DMA | IRQ | NAPI polling | FCS validation       │
+└──────────────────────┬──────────────────────────────┘
+                       │  Physical Wire / Fiber / Radio
+</pre>
+
+<h2>Stage 3 — Practical Example</h2>
+<pre><code class="pwsh"># Windows: Show all listening ports and owning PIDs
+netstat -ano | findstr LISTENING
+
+# Map PID to process name
+tasklist | findstr "1234"  # Replace 1234 with PID</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="bash"># Linux: Show all TCP/UDP sockets with PID and process name
+ss -tulpn
+
+# See per-protocol statistics
+netstat -s | head -60
+
+# Capture traffic on any interface, filter port 80
+sudo tcpdump -i any port 80 -nn -X</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>Python TCP client socket to inspect the connection:</p>
+<pre><code class="python">import socket, time
+
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.connect(("93.184.216.34", 80))   # example.com IP
+print(f"Local:  {s.getsockname()}")
+print(f"Remote: {s.getpeername()}")
+s.send(b"GET / HTTP/1.0\\r\\nHost: example.com\\r\\n\\r\\n")
+time.sleep(0.5)
+data = s.recv(4096)
+print(data[:200].decode(errors='replace'))
+s.close()</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h2>Stage 4 — Technical Explanation: The BSD Socket API</h2>
+<table>
+<thead><tr><th>Syscall</th><th>Purpose</th><th>Key Parameters</th></tr></thead>
+<tbody>
+<tr><td><code>socket()</code></td><td>Create a socket file descriptor</td><td><code>AF_INET</code>/<code>AF_INET6</code>, <code>SOCK_STREAM</code>/<code>SOCK_DGRAM</code>, protocol</td></tr>
+<tr><td><code>bind()</code></td><td>Assign local IP + port to socket</td><td><code>sockaddr_in</code> struct with address and port</td></tr>
+<tr><td><code>listen()</code></td><td>Mark socket as passive listener</td><td><code>backlog</code> = max pending connection queue</td></tr>
+<tr><td><code>accept()</code></td><td>Dequeue a completed connection</td><td>Returns new socket fd for the accepted peer</td></tr>
+<tr><td><code>connect()</code></td><td>Initiate connection to remote</td><td>Destination <code>sockaddr_in</code> (IP + port)</td></tr>
+<tr><td><code>send()</code> / <code>write()</code></td><td>Transmit data through socket</td><td>Buffer pointer, length, flags (<code>MSG_NOSIGNAL</code>)</td></tr>
+<tr><td><code>recv()</code> / <code>read()</code></td><td>Receive data from socket</td><td>Buffer pointer, max length, flags</td></tr>
+<tr><td><code>setsockopt()</code></td><td>Configure socket behaviour</td><td><code>SO_REUSEPORT</code>, <code>SO_KEEPALIVE</code>, <code>TCP_NODELAY</code></td></tr>
+<tr><td><code>close()</code></td><td>Release socket and initiate TCP FIN</td><td>Socket file descriptor</td></tr>
+</tbody>
+</table>
+
+<h3>TCP Socket State Machine</h3>
+<table>
+<thead><tr><th>State</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>CLOSED</code></td><td>No connection. Initial/final state.</td></tr>
+<tr><td><code>LISTEN</code></td><td>Server waiting for incoming SYN.</td></tr>
+<tr><td><code>SYN_SENT</code></td><td>Client sent SYN, awaiting SYN-ACK.</td></tr>
+<tr><td><code>SYN_RECEIVED</code></td><td>Server received SYN, sent SYN-ACK, awaiting ACK.</td></tr>
+<tr><td><code>ESTABLISHED</code></td><td>Connection open. Data flows in both directions.</td></tr>
+<tr><td><code>FIN_WAIT_1</code></td><td>Active closer sent FIN, awaiting ACK.</td></tr>
+<tr><td><code>FIN_WAIT_2</code></td><td>Active closer's FIN was ACK'd, awaiting remote FIN.</td></tr>
+<tr><td><code>CLOSE_WAIT</code></td><td>Passive closer received FIN, sent ACK. Application must close.</td></tr>
+<tr><td><code>LAST_ACK</code></td><td>Passive closer sent FIN, awaiting final ACK.</td></tr>
+<tr><td><code>TIME_WAIT</code></td><td>Active closer waits 2×MSL (60–240s) to ensure final ACK was received.</td></tr>
+</tbody>
+</table>
+
+<h2>Stage 5 — Deep Internal Working: sk_buff</h2>
+<p>Every packet in the Linux kernel is represented by a <code>struct sk_buff</code> (Socket Buffer). Key fields:</p>
+<pre><code class="c">struct sk_buff {
+    struct sk_buff *next, *prev;   // Linked list pointers
+    struct net_device *dev;        // Receiving/sending NIC
+    unsigned char *head;           // Start of allocated memory
+    unsigned char *data;           // Start of packet data (moves during encap/decap)
+    unsigned char *tail;           // End of packet data
+    unsigned char *end;            // End of allocated memory
+    unsigned int  len;             // Total data length
+    __u16         protocol;        // Ethertype (0x0800=IPv4, 0x86DD=IPv6)
+    __u8          pkt_type;        // PACKET_HOST, PACKET_BROADCAST, etc.
+    struct sock  *sk;              // Owning socket (NULL for forwarded packets)
+    // ... 200+ more fields
+};</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<p>As the packet moves up the stack, the <code>data</code> pointer advances (stripping headers) without copying bytes — this is <strong>zero-copy header processing</strong>.</p>
+
+<h3>epoll vs select vs poll</h3>
+<table>
+<thead><tr><th>Multiplexer</th><th>Scalability</th><th>Complexity</th><th>How it works</th></tr></thead>
+<tbody>
+<tr><td><code>select()</code></td><td>O(n) — slow</td><td>Low</td><td>Kernel scans all fd_set bits on every call. Max 1024 fds.</td></tr>
+<tr><td><code>poll()</code></td><td>O(n) — slow</td><td>Medium</td><td>No fd limit, but still scans all descriptors on wakeup.</td></tr>
+<tr><td><code>epoll()</code></td><td>O(1) — fast</td><td>Medium</td><td>Kernel registers interest once. Only ready events are returned. Scales to millions of fds.</td></tr>
+</tbody>
+</table>
+
+<h3>NAPI (New API) Interrupt Mitigation</h3>
+<p>At high traffic rates, processing one hardware interrupt per packet would overwhelm the CPU. NAPI solves this: the first packet triggers an IRQ. The driver then <em>disables further IRQs</em> and switches to <strong>polling mode</strong>, processing up to <code>netdev_budget</code> (default 300) packets per polling cycle. When the ring buffer is empty, IRQs are re-enabled.</p>
+
+<h2>Stage 6 — Enterprise Perspective</h2>
+<h3>SO_REUSEPORT — Cloudflare's Secret Weapon</h3>
+<p>Traditionally, only one process could <code>bind()</code> to a port. With <code>SO_REUSEPORT</code>, multiple processes (one per CPU core) can each bind to the same port. The kernel distributes incoming connections across all processes using a hash of the 4-tuple (src IP, dst IP, src port, dst port). This eliminates the accept lock bottleneck and achieves linear scaling — Cloudflare uses this to distribute connections across all CPU cores.</p>
+<h3>AF_XDP (eXpress Data Path)</h3>
+<p>Linux 4.18+ supports AF_XDP sockets, which map specific NIC RX queues directly to user-space memory (via shared ring buffer). Combined with XDP BPF programs that redirect packets at driver level, this achieves near-DPDK throughput with native kernel integration.</p>
+<h3>Nginx &amp; epoll</h3>
+<p>Nginx runs one worker process per CPU core. Each worker uses a single <code>epoll</code> instance to monitor thousands of simultaneous socket file descriptors. When any socket becomes readable/writable, <code>epoll_wait()</code> returns immediately with only the ready events. This model handles 1 million+ simultaneous connections on modern hardware.</p>
+
+<h2>Stage 7 — Security Perspective</h2>
+<h3>SYN Flood Attack &amp; SYN Cookies</h3>
+<p>In a SYN flood, an attacker sends millions of SYN packets with spoofed source IPs. The server allocates a <code>SYN_RECEIVED</code> state entry for each, filling the backlog queue. Legitimate connections are rejected.</p>
+<p><strong>SYN Cookies defence:</strong> The server encodes the connection state (ISN = hash of src IP, dst IP, src port, dst port, timestamp, secret key) into the SYN-ACK's sequence number. No memory is allocated until the ACK arrives. If the ACK's acknowledgement number matches the hash, the connection is valid. Enable in Linux: <code>sysctl -w net.ipv4.tcp_syncookies=1</code></p>
+<h3>TIME_WAIT Assassination</h3>
+<p>If a TCP segment with a sequence number in the expected range arrives for a socket in TIME_WAIT state, it can be prematurely killed. Attackers can forge such segments to forcefully terminate connections.</p>
+<h3>Raw Socket Privilege</h3>
+<p>Creating <code>SOCK_RAW</code> sockets requires <code>CAP_NET_RAW</code> capability (Linux) or Administrator privilege (Windows). Raw sockets can craft arbitrary IP/ICMP packets — misuse includes ping floods, IP spoofing attacks, and port scanners (Nmap uses raw sockets for SYN scans).</p>
+
+<h2>Stage 8 — Troubleshooting: Backlog Overflow</h2>
+<div class="callout danger">
+<div class="callout-title">🚨 Real Incident — Web Server Stops Accepting Connections</div>
+<p><strong>Symptoms:</strong> Users report "Connection refused" errors. Server CPU usage is low. Load balancer health checks fail intermittently.</p>
+<p><strong>Diagnosis step 1:</strong> <code>ss -s</code> shows <code>TCP: 1024 (estab 980, closed 24, orphaned 3, timewait 17)</code> — suspiciously at the limit. Then <code>ss -tlnp</code> shows the web server socket <code>Recv-Q: 128 / 128</code> — accept backlog is full.</p>
+<p><strong>Diagnosis step 2:</strong> <code>netstat -s | grep "SYNs to LISTEN"</code> shows a rapidly incrementing counter: <em>"1,245,873 SYNs to LISTEN sockets dropped"</em></p>
+<p><strong>Root Cause:</strong> The application's <code>listen()</code> call used <code>backlog=128</code>. During a traffic spike, the kernel's completed-connection queue (syn_backlog → accept queue) filled up faster than the application's <code>accept()</code> loop could drain it.</p>
+<p><strong>Fix:</strong> (1) Increase application backlog: <code>listen(fd, 4096)</code>. (2) Increase kernel limit: <code>sysctl -w net.core.somaxconn=65535</code>. (3) Increase the SYN backlog: <code>sysctl -w net.ipv4.tcp_max_syn_backlog=65535</code>. (4) Enable SYN cookies as a safety net.</p>
+<p><strong>Verification:</strong> Monitor <code>netstat -s | grep dropped</code> — counter should stop incrementing.</p>
+</div>
+
+<h2>Stage 9 — Interview Questions</h2>
+<ul>
+<li><strong>Q:</strong> What is the TCP socket backlog parameter in <code>listen()</code>?<br><strong>A:</strong> The backlog defines the maximum number of fully-established connections (that completed the 3-way handshake) that the kernel will queue before the application calls <code>accept()</code>. A separate, smaller queue holds half-open connections in SYN_RECEIVED state. If both are full, new SYNs are dropped.</li>
+<li><strong>Q:</strong> Why does <code>epoll</code> outperform <code>select()</code> for 10,000 concurrent connections?<br><strong>A:</strong> <code>select()</code> scans every file descriptor in the set on each call — O(n) complexity. At 10,000 fds, most are idle, so 99%+ of the scan is wasted. <code>epoll</code> uses a kernel event queue: ready events are delivered in O(1) regardless of total fd count. The application only processes descriptors that actually have data.</li>
+<li><strong>Q:</strong> Explain how SYN Cookies defeat a SYN Flood attack.<br><strong>A:</strong> Instead of allocating half-open connection state for each SYN, the server encodes the TCP Initial Sequence Number (ISN) as a cryptographic hash of the connection 4-tuple plus a server secret. This ISN is returned in the SYN-ACK. If a valid ACK returns (real client, not spoofed), the ISN is validated and the connection state is created. Spoofed SYNs never return a valid ACK, so no memory is wasted.</li>
+<li><strong>Q (FAANG level):</strong> Design a 10-Gbps packet capture system on a single Linux server that captures every packet to disk with zero drops.<br><strong>A:</strong> Use AF_PACKET TPACKET_V3 ring buffer (mmap-shared between kernel and user space) to eliminate copies. Use separate RX CPU affinity per NIC queue (RSS). Write to disk using Direct I/O (<code>O_DIRECT</code>) into page-aligned buffers to bypass the page cache. Use multiple writer threads, one per NIC queue. Use NVMe RAID-0 or DPDK-integrated storage for sufficient disk throughput (&gt;10 Gbps = ~1.25 GB/s on disk).</li>
+</ul>
+
+<h2>Stage 10 — Revision Sheet</h2>
+<table>
+<thead><tr><th>Concept</th><th>Key Fact</th></tr></thead>
+<tbody>
+<tr><td>Socket File Descriptor</td><td>Unix: everything is a file. A socket is an fd like any file.</td></tr>
+<tr><td>listen() backlog</td><td>Max completed connections queued before accept() dequeues them.</td></tr>
+<tr><td>TCP TIME_WAIT</td><td>Lasts 2×MSL (60–240 sec). Prevents delayed segment confusion. Use SO_REUSEADDR to bypass in dev.</td></tr>
+<tr><td>SO_REUSEPORT</td><td>Allows N processes to bind same port. Kernel distributes via 4-tuple hash.</td></tr>
+<tr><td>NAPI</td><td>First packet triggers IRQ, then driver polls. Max budget=300 packets/cycle.</td></tr>
+<tr><td>sk_buff</td><td>Kernel packet struct. Header stripping via data pointer advance — no byte copies.</td></tr>
+<tr><td>SYN Cookies</td><td>Stateless SYN-ACK. ISN = hash(src,dst,sport,dport,time,secret). No memory per SYN.</td></tr>
+<tr><td>Netfilter Hooks</td><td>PREROUTING → INPUT (local process) or FORWARD (routed) → OUTPUT → POSTROUTING</td></tr>
+<tr><td>epoll vs select</td><td>epoll: O(1) event delivery. select: O(n) scan. Use epoll for &gt;100 concurrent fds.</td></tr>
+</tbody>
+</table>
+`,
+anims: [
+{name:"TCP State Machine", frames:[
+"TCP Socket State Machine\n─────────────────────\nInitial State: CLOSED\n\nServer calls socket() → bind() → listen()\n\nState: CLOSED → LISTEN",
+"Client calls connect():\n  Client sends:  SYN →\n\nClient state: CLOSED → SYN_SENT\nServer state: LISTEN  (waiting...)",
+"Server receives SYN:\n  Server sends: ← SYN-ACK\n  (Allocates SYN_RCVD entry in syn backlog)\n\nClient state: SYN_SENT\nServer state: SYN_RECEIVED",
+"Client receives SYN-ACK:\n  Client sends: ACK →\n\nClient state: SYN_SENT → ESTABLISHED\nServer moves conn to accept queue.\nServer state: SYN_RECEIVED → ESTABLISHED\n\n✅ 3-Way Handshake Complete. Data can flow.",
+"Active Close (Client calls close()):\n  Client sends:  FIN →\n\nClient state: ESTABLISHED → FIN_WAIT_1\nServer state: ESTABLISHED",
+"Server receives FIN:\n  Server sends: ← ACK\n\nClient state: FIN_WAIT_1 → FIN_WAIT_2\nServer state: ESTABLISHED → CLOSE_WAIT\n(Server app must now close its side)",
+"Server app calls close():\n  Server sends: ← FIN\n\nClient state: FIN_WAIT_2\nServer state: CLOSE_WAIT → LAST_ACK",
+"Client receives FIN:\n  Client sends: ACK →\n\nClient state: FIN_WAIT_2 → TIME_WAIT\nServer state: LAST_ACK → CLOSED\n\nClient waits 2×MSL (60–240 sec) then: TIME_WAIT → CLOSED ✅"
+]},
+{name:"Kernel RX Packet Path", frames:[
+"─── Step 1: Physical Arrival ───\n\nElectrical/optical signal arrives at NIC port.\nNIC PHY layer reconstructs the bit stream.\nNIC MAC: validates preamble, validates FCS (CRC-32).",
+"─── Step 2: DMA → Ring Buffer ───\n\nNIC DMA engine copies frame to pre-allocated\nring buffer descriptor in kernel RAM (sk_buff).\nCPU is NOT involved. Kernel RAM is updated directly.",
+"─── Step 3: Hardware Interrupt ───\n\nNIC asserts MSI-X interrupt to CPU Core 3.\nCPU suspends current task.\nNIC ISR runs: acknowledges IRQ, disables further NIC IRQs.\nNAPI softIRQ scheduled for deferred processing.",
+"─── Step 4: NAPI Polling ───\n\nSoftIRQ fires on CPU Core 3.\nDriver polls ring buffer, processes up to 300 packets.\nFor each packet: __netif_receive_skb(skb) called.",
+"─── Step 5: Netfilter PREROUTING ───\n\nPacket enters Netfilter hook NF_INET_PRE_ROUTING.\niptables/nftables PREROUTING rules evaluated.\n(Connection tracking, DNAT, raw table decisions)",
+"─── Step 6: IP Layer ───\n\nip_rcv() → ip_rcv_finish()\nRouting lookup: is this packet for us or to be forwarded?\nIf local delivery: NF_INET_LOCAL_IN hook → INPUT chain",
+"─── Step 7: TCP Layer ───\n\ntcp_v4_rcv() called.\nTCP header validated (checksum, sequence numbers).\nSocket lookup: find matching sk by {src IP, dst IP, sport, dport}.\ntcp_data_queue(): append payload to socket's sk_receive_queue.",
+"─── Step 8: Application wakeup ───\n\nApplication sleeping in recv()/read() is woken up.\nData copied from sk_receive_queue to user-space buffer.\nApplication processes the data. ✅\n\nTotal latency: ~5–50 microseconds (NIC → Application)"
+]},
+{name:"SYN Flood vs SYN Cookie", frames:[
+"─── Normal TCP Connection ───\n\nClient ──── SYN ────────────────────► Server\n             Server allocates SYN entry\nClient ◄─── SYN-ACK ──────────────── Server\nClient ──── ACK ────────────────────► Server\n             Server moves to ESTABLISHED ✅",
+"─── SYN Flood Attack (No Defence) ───\n\nAttacker ─ SYN (spoofed 1.1.1.1) ──► Server\nAttacker ─ SYN (spoofed 2.2.2.2) ──► Server\nAttacker ─ SYN (spoofed 3.3.3.3) ──► Server\n... × 1,000,000 per second\n\nServer allocates memory for each SYN_RCVD entry.\nBacklog fills: [ ████████████ 128/128 ]\n\nLegitimate client: SYN ──────────────► Server\n                   Server: DROPPED ❌",
+"─── SYN Cookie Defence ───\n\nAttacker ─ SYN (spoofed 1.1.1.1) ──► Server\n            Server computes:\n            ISN = hash(srcIP, dstIP, sport, dport,\n                       timestamp, SECRET_KEY)\n            NO MEMORY ALLOCATED.\nAttacker ◄─ SYN-ACK (ISN=0xA3F2C8D1) ─ Server",
+"─── SYN Cookie: Real Client Path ───\n\nReal Client ─ SYN ───────────────────► Server\nReal Client ◄─ SYN-ACK (ISN=hash) ─── Server\nReal Client ─ ACK (ack=ISN+1) ────────► Server\n             Server validates:\n             ack-1 == hash(..., SECRET_KEY) ? ✅\n             YES → create ESTABLISHED connection\n             (Memory only allocated NOW, after validation)\n\nSpoofed SYNs never return valid ACK → zero memory wasted ✅"
+]}
+],
+labs: `
+<h1>Labs — OS Networking Basics</h1>
+
+<h3>Lab 1 — Beginner: List All Open Sockets</h3>
+<pre><code class="pwsh"># Windows: All listening sockets with PID
+netstat -ano | findstr LISTENING
+
+# Map PID to process name
+Get-Process | Where-Object Id -eq 4</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="bash"># Linux: All sockets with process info
+ss -tulpn
+
+# Count connections by state
+ss -ta | awk 'NR>1 {print $1}' | sort | uniq -c | sort -rn</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 2 — Intermediate: Python TCP Echo Server &amp; Client</h3>
+<p>Save as <code>tcp_server.py</code> and run it, then in another terminal run <code>tcp_client.py</code>:</p>
+<pre><code class="python"># tcp_server.py
+import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+server.bind(("0.0.0.0", 9000))
+server.listen(5)
+print("Server listening on port 9000...")
+
+conn, addr = server.accept()
+print(f"Connection from {addr}")
+
+while True:
+    data = conn.recv(1024)
+    if not data:
+        break
+    print(f"Received: {data.decode()}")
+    conn.send(b"Echo: " + data)
+
+conn.close()
+server.close()</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+<pre><code class="python"># tcp_client.py
+import socket
+
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client.connect(("127.0.0.1", 9000))
+print(f"Connected. Local port: {client.getsockname()[1]}")
+
+client.send(b"Hello from client!")
+response = client.recv(1024)
+print(f"Server response: {response.decode()}")
+client.close()</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 3 — Advanced: Raw UDP DNS Query</h3>
+<p>Build a raw DNS query packet byte-by-byte and send it to Google DNS:</p>
+<pre><code class="python"># dns_raw.py
+import socket, struct
+
+def build_dns_query(domain):
+    txn_id = 0x1234
+    flags  = 0x0100   # Standard query, recursion desired
+    qdcount = 1
+    header = struct.pack(">HHHHHH", txn_id, flags, qdcount, 0, 0, 0)
+    
+    qname = b""
+    for label in domain.encode().split(b"."):
+        qname += bytes([len(label)]) + label
+    qname += b"\\x00"
+    
+    qtype  = 1    # A record
+    qclass = 1    # IN (Internet)
+    question = qname + struct.pack(">HH", qtype, qclass)
+    return header + question
+
+query = build_dns_query("example.com")
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.settimeout(3)
+sock.sendto(query, ("8.8.8.8", 53))
+response, _ = sock.recvfrom(512)
+
+print(f"DNS Query sent ({len(query)} bytes)")
+print(f"DNS Response received ({len(response)} bytes)")
+print(f"Response hex: {response.hex()}")
+# Last 4 bytes are the IP address
+ip = ".".join(str(b) for b in response[-4:])
+print(f"Resolved IP: {ip}")</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 4 — Expert: Capture TCP Handshake with tcpdump</h3>
+<pre><code class="bash"># Linux: Start capture before running the client
+sudo tcpdump -i lo port 9000 -nn -S -v
+
+# You should see:
+# 1) SYN:     Flags [S], seq X
+# 2) SYN-ACK: Flags [S.], seq Y, ack X+1
+# 3) ACK:     Flags [.], ack Y+1
+# 4) PSH-ACK: Flags [P.], payload "Hello from client!"
+# 5) ACK:     Flags [.], server acks data
+# 6) FIN-ACK: Flags [F.], start of teardown</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+
+<h3>Lab 5 — Enterprise: epoll vs select Performance</h3>
+<pre><code class="python"># epoll_vs_select.py (Linux only)
+import socket, select, time
+
+def bench_select(n_socks, n_events=10000):
+    pairs = [socket.socketpair() for _ in range(n_socks)]
+    rlist = [r for r, _ in pairs]
+    for _, w in pairs: w.send(b"x")   # pre-fill buffers
+    t = time.time()
+    for _ in range(n_events):
+        ready, _, _ = select.select(rlist, [], [], 0)
+    return (n_events / (time.time() - t)), [s.close() or w.close() for s,w in pairs]
+
+def bench_epoll(n_socks, n_events=10000):
+    import select as sel
+    pairs = [socket.socketpair() for _ in range(n_socks)]
+    ep = sel.epoll()
+    for r, w in pairs:
+        ep.register(r.fileno(), sel.EPOLLIN)
+        w.send(b"x")
+    t = time.time()
+    for _ in range(n_events):
+        ep.poll(timeout=0, maxevents=n_socks)
+    return (n_events / (time.time() - t)), [ep.close(), [s.close() or w.close() for s,w in pairs]]
+
+for n in [100, 1000]:
+    s_rate, _ = bench_select(n)
+    e_rate, _ = bench_epoll(n)
+    print(f"n={n:5d} sockets | select: {s_rate:8.0f} ops/s | epoll: {e_rate:8.0f} ops/s | speedup: {e_rate/s_rate:.1f}×")</code><button class="cpbtn" onclick="cp(this)">Copy</button></pre>
+`,
+quiz: [
+{q:"What does the listen() backlog parameter control in TCP socket programming?",opts:["Maximum receive buffer size","Maximum bytes sent per call","Maximum fully-established connections queued before accept() dequeues them","Maximum number of SYN packets per second"],ans:2,exp:"The backlog defines how many fully-established connections (completed 3-way handshakes) wait in the accept queue before being dequeued by the application's accept() call."},
+{q:"Which TCP state means the active closer has sent FIN and received ACK, but is waiting for the remote FIN?",opts:["CLOSE_WAIT","FIN_WAIT_1","FIN_WAIT_2","TIME_WAIT"],ans:2,exp:"FIN_WAIT_2: active closer's FIN was acknowledged. Now waiting for the passive closer to send its own FIN."},
+{q:"Why does epoll outperform select() for 10,000 concurrent connections?",opts:["epoll uses async disk I/O","epoll returns only ready events in O(1); select scans all fds in O(n)","epoll uses hardware interrupts while select uses polling","epoll bypasses the kernel network stack"],ans:1,exp:"select() scans the entire fd_set on every call (O(n)). epoll maintains a kernel-side event list and returns only the ready file descriptors — O(1) regardless of total count."},
+{q:"What is the defence mechanism that allows a server to handle SYN Flood attacks without allocating memory per SYN?",opts:["SO_REUSEPORT","TCP_FASTOPEN","SYN Cookies","NAPI polling"],ans:2,exp:"SYN Cookies encode connection state into the SYN-ACK's sequence number (ISN = hash of 4-tuple + secret). No memory is allocated until a valid ACK returns."},
+{q:"What kernel data structure represents every network packet in the Linux networking stack?",opts:["inode","socket_buf","sk_buff","net_device"],ans:2,exp:"struct sk_buff (Socket Buffer) is the kernel's universal packet representation. The data pointer moves as headers are added/removed — zero copy header processing."}
+]
+}
+
+}; // end CHAPTERS
+
+// ==========================================
+// RUNTIME STATE
+// ==========================================
+let CH = 1;
+let activeTab = 'theory';
+let animIdx = 0;
+let frameIdx = 0;
+let playTimer = null;
+let speed = 1100;
+let qIdx = 0, qScore = 0, qSel = null;
+
+// ==========================================
+// INIT
+// ==========================================
+window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('ag-theme') === 'light') {
+        document.body.classList.add('light');
+        document.getElementById('themeBtn').textContent = '🌙';
+    }
+    loadChapter(1);
+});
+
+// ==========================================
+// THEME TOGGLE
+// ==========================================
+function toggleTheme() {
+    const btn = document.getElementById('themeBtn');
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    btn.textContent = isLight ? '🌙' : '☀️';
+    localStorage.setItem('ag-theme', isLight ? 'light' : 'dark');
+}
+
+// ==========================================
+// MOBILE RESPONSIVE TOGGLE
+// ==========================================
+function toggleSidebar() {
+    document.body.classList.toggle('sidebar-open');
+}
+
+// ==========================================
+// CHAPTER LOADING
+// ==========================================
+function loadChapter(n) {
+    CH = n;
+    const d = CHAPTERS[n];
+    document.getElementById('ch-title').textContent = d.title;
+    document.getElementById('ch-sub').textContent = d.sub;
+
+    // Update sidebar active
+    document.querySelectorAll('.nav-item').forEach((el, i) => {
+        el.classList.toggle('active', i === n - 1);
+    });
+
+    // Close sidebar on mobile after choosing a chapter
+    document.body.classList.remove('sidebar-open');
+
+    // Inject theory
+    document.getElementById('theory-body').innerHTML = d.theory;
+
+    // Inject labs
+    document.getElementById('labs-body').innerHTML = d.labs;
+
+    // Build animation tab buttons
+    const tabBar = document.getElementById('anim-tabs');
+    tabBar.innerHTML = '';
+    d.anims.forEach((a, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'anim-tab' + (i === 0 ? ' active' : '');
+        btn.textContent = a.name;
+        btn.onclick = () => selectAnim(i);
+        tabBar.appendChild(btn);
+    });
+
+    stopPlay();
+    selectAnim(0);
+    restartQuiz();
+    switchTab('theory');
+    addCopyBtns();
+}
+
+function addCopyBtns() {
+    document.querySelectorAll('pre').forEach(pre => {
+        if (!pre.querySelector('.cpbtn')) {
+            const b = document.createElement('button');
+            b.className = 'cpbtn';
+            b.textContent = 'Copy';
+            b.onclick = () => cp(b);
+            pre.appendChild(b);
+        }
+    });
+}
+
+// ==========================================
+// TAB SWITCHING
+// ==========================================
+function switchTab(id) {
+    activeTab = id;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent.toLowerCase().includes(id === 'anim' ? 'anim' : id));
+    });
+    document.querySelectorAll('.pane').forEach(p => {
+        p.classList.toggle('active', p.id === 'pane-' + id);
+    });
+    if (id !== 'anim') stopPlay();
+}
+
+// ==========================================
+// ANIMATION PLAYER
+// ==========================================
+function selectAnim(i) {
+    stopPlay();
+    animIdx = i;
+    frameIdx = 0;
+    document.querySelectorAll('.anim-tab').forEach((b, idx) => {
+        b.classList.toggle('active', idx === i);
+    });
+    document.getElementById('anim-title').textContent = CHAPTERS[CH].anims[i].name;
+    renderFrame();
+}
+
+function renderFrame() {
+    const frames = CHAPTERS[CH].anims[animIdx].frames;
+    document.getElementById('anim-body').textContent = frames[frameIdx];
+    document.getElementById('frameInfo').textContent = `Frame ${frameIdx + 1} of ${frames.length}`;
+}
+
+function nextFr() {
+    const len = CHAPTERS[CH].anims[animIdx].frames.length;
+    frameIdx = (frameIdx + 1) % len;
+    renderFrame();
+}
+
+function prevFr() {
+    const len = CHAPTERS[CH].anims[animIdx].frames.length;
+    frameIdx = (frameIdx - 1 + len) % len;
+    renderFrame();
+}
+
+function togglePlay() {
+    if (playTimer) { stopPlay(); return; }
+    document.getElementById('playBtn').textContent = '⏸';
+    playTimer = setInterval(nextFr, speed);
+}
+
+function stopPlay() {
+    clearInterval(playTimer); playTimer = null;
+    const pb = document.getElementById('playBtn');
+    if (pb) pb.textContent = '▶';
+}
+
+function updateSpeed() {
+    speed = parseInt(document.getElementById('speedSel').value);
+    if (playTimer) { stopPlay(); togglePlay(); }
+}
+
+// ==========================================
+// QUIZ ENGINE
+// ==========================================
+function restartQuiz() {
+    qIdx = 0; qScore = 0; qSel = null;
+    document.getElementById('q-state').style.display = 'block';
+    document.getElementById('q-result').style.display = 'none';
+    renderQuestion();
+}
+
+function renderQuestion() {
+    qSel = null;
+    const qs = CHAPTERS[CH].quiz;
+    const q = qs[qIdx];
+    const btn = document.getElementById('q-btn');
+    btn.textContent = 'Submit Answer';
+    btn.disabled = true;
+    document.getElementById('q-exp').style.display = 'none';
+    document.getElementById('q-prog').textContent = `Q ${qIdx + 1} of ${qs.length}`;
+    document.getElementById('q-fill').style.width = `${(qIdx / qs.length) * 100}%`;
+    document.getElementById('q-text').textContent = q.q;
+
+    const box = document.getElementById('q-opts');
+    box.innerHTML = '';
+    q.opts.forEach((o, i) => {
+        const el = document.createElement('div');
+        el.className = 'opt';
+        el.innerHTML = `<div class="opt-radio"></div><span>${o}</span>`;
+        el.onclick = () => pickOpt(i, el);
+        box.appendChild(el);
+    });
+}
+
+// ==========================================
+// OPTION PICKING
+// ==========================================
+function pickOpt(i, el) {
+    if (document.getElementById('q-exp').style.display === 'block') return;
+    qSel = i;
+    document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('q-btn').disabled = false;
+}
+
+// ==========================================
+// ANSWER SUBMITTING
+// ==========================================
+function submitAnswer() {
+    const btn = document.getElementById('q-btn');
+
+    if (btn.textContent === 'Next Question' || btn.textContent === 'View Results') {
+        qIdx++;
+        if (qIdx < CHAPTERS[CH].quiz.length) renderQuestion();
+        else showResult();
+        return;
+    }
+
+    const q = CHAPTERS[CH].quiz[qIdx];
+    const opts = document.querySelectorAll('.opt');
+    opts.forEach((el, i) => {
+        el.classList.remove('sel');
+        if (i === q.ans) el.classList.add('correct');
+        else if (i === qSel) el.classList.add('wrong');
+    });
+
+    const expEl = document.getElementById('q-exp');
+    expEl.textContent = q.exp;
+    expEl.style.display = 'block';
+
+    if (qSel === q.ans) qScore++;
+
+    btn.textContent = qIdx + 1 < CHAPTERS[CH].quiz.length ? 'Next Question' : 'View Results';
+}
+
+function showResult() {
+    document.getElementById('q-state').style.display = 'none';
+    document.getElementById('q-result').style.display = 'block';
+    const pct = Math.round((qScore / CHAPTERS[CH].quiz.length) * 100);
+    document.getElementById('score-ring').textContent = `${pct}%`;
+    const msg = document.getElementById('score-msg');
+    const cert = document.getElementById('cert');
+    if (pct >= 75) {
+        msg.textContent = 'Outstanding! You passed the chapter assessment.';
+        msg.style.color = 'var(--green)';
+        cert.style.display = 'block';
+        document.querySelectorAll('.nav-item')[CH - 1].classList.add('done');
+    } else {
+        msg.textContent = `${pct}% — Below the 75% pass threshold. Review theory and retry.`;
+        msg.style.color = 'var(--red)';
+        cert.style.display = 'none';
+    }
+}
+
+// ==========================================
+// COPY CODE BUTTON
+// ==========================================
+function cp(btn) {
+    const code = btn.parentElement.querySelector('code');
+    if (!code) return;
+    navigator.clipboard.writeText(code.innerText).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+}
+</script>
+</body>
+</html>
